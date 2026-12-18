@@ -31,7 +31,7 @@
     t.exec = "CGO_ENABLED=1 go test -race ./...";
     lint.exec = "golangci-lint run ./...";
     # Live smoke test against olx.ua (a handful of polite requests). Not part of `t`.
-    smoke.exec = "OLX_LIVE=1 go test -run Live -v -count=1 ./internal/olx/...";
+    smoke.exec = "go test -tags live -run Live -v -count=1 ./internal/olx/...";
   };
 
   enterShell = ''

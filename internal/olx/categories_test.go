@@ -2,10 +2,10 @@ package olx
 
 import (
 	"context"
-	"encoding/json"
-	"os"
 	"strings"
 	"testing"
+
+	"olx-mcp/internal/olx/olxtest"
 )
 
 const homeSnippet = `<html><body><div data-testid="home-categories-menu-row">
@@ -57,35 +57,9 @@ func TestEmbeddedCategories(t *testing.T) {
 }
 
 func TestCategoriesDefaultsToSnapshotWithoutNetwork(t *testing.T) {
-	c := New(DefaultConfig())
-	c.cfg.BaseURL = "http://127.0.0.1:1" // would fail if touched
+	c := New(DefaultConfig(), WithTransport(olxtest.Transport(olxtest.Forbidden(t.Errorf)))) // fails if touched
 	res, err := c.Categories(context.Background(), false)
 	if err != nil || res.Source != "snapshot" || len(res.Categories) == 0 {
 		t.Fatalf("res=%+v err=%v", res, err)
 	}
-}
-
-// TestUpdateCategories regenerates categories.json from a captured OLX home
-// page. It is skipped unless OLX_UPDATE_CATEGORIES points at the HTML file:
-//
-//	OLX_UPDATE_CATEGORIES=/path/home.html go test ./internal/olx -run UpdateCategories
-func TestUpdateCategories(t *testing.T) {
-	path := os.Getenv("OLX_UPDATE_CATEGORIES")
-	if path == "" {
-		t.Skip("set OLX_UPDATE_CATEGORIES=<home page html> to regenerate categories.json")
-	}
-	f, err := os.Open(path)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer f.Close()
-	cats, err := ParseCategories(f)
-	if err != nil {
-		t.Fatal(err)
-	}
-	out, _ := json.MarshalIndent(cats, "", " ")
-	if err := os.WriteFile("categories.json", append(out, '\n'), 0o644); err != nil {
-		t.Fatal(err)
-	}
-	t.Logf("wrote %d categories", len(cats))
 }

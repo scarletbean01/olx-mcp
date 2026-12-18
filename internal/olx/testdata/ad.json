@@ -79,36 +79,22 @@
   "key_params": [],
   "business": true,
   "user": {
-   "id": 54321846,
-   "created": "2016-07-25T16:16:15+03:00",
-   "other_ads_enabled": true,
-   "name": "Knopka Store",
-   "logo": "https://img-resizer.prd.01.eu-west-1.eu.olx.org/img-eu-olxua-production/357940392_1_261x203_rev011.jpg",
-   "logo_ad_page": "https://img-resizer.prd.01.eu-west-1.eu.olx.org/img-eu-olxua-production/357940392_1_261x203_rev011.jpg",
-   "social_network_account_type": null,
-   "photo": null,
-   "banner_mobile": "https://img-resizer.prd.01.eu-west-1.eu.olx.org/img-eu-olxua-production/357940392_1_0x0_rev011.jpg",
-   "banner_desktop": "",
-   "company_name": "Knopka Store",
-   "about": "Графік роботы: 11:00 - 19:00\r\nУ вихідні  12:00 - 17:00",
-   "b2c_business_page": true,
-   "is_online": false,
-   "last_seen": "2026-12-15T18:19:26+02:00",
-   "seller_type": null,
-   "uuid": "95daf7b6-1634-4abb-bed3-410554a60558"
+   "id": 1,
+   "name": "Seller",
+   "seller_type": null
   },
   "status": "active",
   "contact": {
-   "name": "Knopka Store",
+   "name": "Seller",
    "phone": true,
    "chat": true,
    "negotiation": false,
-   "courier": true
+   "courier": false
   },
   "map": {
    "zoom": 12,
-   "lat": 50.41847,
-   "lon": 30.54521,
+   "lat": 0.0,
+   "lon": 0.0,
    "radius": 1,
    "show_detailed": false
   },
@@ -214,7 +200,7 @@
    "allowed_quantity": []
   },
   "shop": {
-   "subdomain": "KnopkaStore"
+   "subdomain": "shop"
   },
   "isGpsrAvailable": false,
   "offer_type": "offer",
@@ -230,10 +216,5 @@
    ]
   },
   "ad_activation_source": "ads_package"
- },
- "links": {
-  "self": {
-   "href": "https://www.olx.ua/api/v1/offers/941340660"
-  }
  }
 }

@@ -39,22 +39,32 @@ func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
+	// Opened on first use. A failure is returned to that call only and is NOT
+	// remembered: the next watch tool call tries again (a full disk or a missing
+	// directory is often transient). Success is cached for the process lifetime.
 	var (
-		once sync.Once
-		st   *store.Store
-		serr error
+		mu sync.Mutex
+		st *store.Store
 	)
 	openStore := func() (*store.Store, error) {
-		once.Do(func() {
-			path := store.DefaultPath()
-			if st, serr = store.Open(path); serr != nil {
-				serr = fmt.Errorf("opening watch database %s: %w", path, serr)
-				log.Error("store", "err", serr)
-			}
-		})
-		return st, serr
+		mu.Lock()
+		defer mu.Unlock()
+		if st != nil {
+			return st, nil
+		}
+		path := store.DefaultPath()
+		s, err := store.Open(path)
+		if err != nil {
+			err = fmt.Errorf("opening watch database %s: %w", path, err)
+			log.Error("store", "err", err)
+			return nil, err
+		}
+		st = s
+		return st, nil
 	}
 	defer func() {
+		mu.Lock()
+		defer mu.Unlock()
 		if st != nil {
 			st.Close()
 		}

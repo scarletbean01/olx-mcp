@@ -30,6 +30,9 @@ type Config struct {
 
 	Retries429 int           // retries on HTTP 429 before opening the circuit
 	RetryBase  time.Duration // first backoff step (doubles each attempt)
+	// MaxRetryWait is the longest Retry-After a call will wait out and retry. A
+	// longer one ends the call and opens the circuit until that deadline.
+	MaxRetryWait time.Duration
 }
 
 // Version is stamped by the linker (-ldflags "-X olx-mcp/internal/olx.Version=...").
@@ -50,6 +53,7 @@ func DefaultConfig() Config {
 		MaxStale:     6 * time.Hour,
 		Retries429:   3,
 		RetryBase:    2 * time.Second,
+		MaxRetryWait: 30 * time.Second,
 	}
 }
 

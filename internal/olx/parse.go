@@ -104,9 +104,11 @@ func parseOffer(data []byte) (Ad, error) {
 		}
 		if p.Key == "price" {
 			ad.Price = Price{Currency: v.Currency, Label: v.Label, Negotiable: v.Negotiable}
-			var f float64
-			if json.Unmarshal(v.Value, &f) == nil {
-				ad.Price.Value = &f
+			// A pointer, so JSON null or a missing value stays "unknown" instead of
+			// decoding to 0, which would sort as free and fake a later price drop.
+			var f *float64
+			if json.Unmarshal(v.Value, &f) == nil && f != nil {
+				ad.Price.Value = f
 			}
 			continue
 		}
@@ -123,7 +125,7 @@ func parseOffer(data []byte) (Ad, error) {
 
 // searchPage is the envelope of GET /api/v1/offers.
 type searchPage struct {
-	Data     []json.RawMessage `json:"data"`
+	Data     json.RawMessage `json:"data"` // raw: missing/null must not look like an empty list
 	Metadata struct {
 		VisibleTotalCount int `json:"visible_total_count"`
 		Source            struct {

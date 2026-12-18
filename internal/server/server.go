@@ -28,12 +28,18 @@ type Server struct {
 	olx       *olx.Client
 	openStore func() (*store.Store, error)
 	now       func() time.Time
+	// checkSem serialises watch checks within this process. Overlapping checks
+	// would sample OLX at different moments and could commit out of order; the
+	// store's revision token guards across processes, this avoids the pointless
+	// "changed while checking" refusals within one. A channel, so a waiting call
+	// can give up when its context ends.
+	checkSem chan struct{}
 }
 
 // New builds the MCP server. openStore is called lazily, on the first watch tool,
 // so plain searches never touch SQLite.
 func New(c *olx.Client, openStore func() (*store.Store, error), version string) *mcp.Server {
-	s := &Server{olx: c, openStore: openStore, now: time.Now}
+	s := &Server{olx: c, openStore: openStore, now: time.Now, checkSem: make(chan struct{}, 1)}
 	srv := mcp.NewServer(&mcp.Implementation{Name: "olx", Title: "OLX.ua", Version: version},
 		&mcp.ServerOptions{Instructions: instructions})
 	s.register(srv)
@@ -75,7 +81,7 @@ func bounds(p *jsonschema.Schema, lo, hi float64) {
 // ---- tool inputs -------------------------------------------------------------
 
 type categoriesIn struct {
-	Refresh bool `json:"refresh,omitempty" jsonschema:"fetch the live category menu (1 request) instead of the built-in snapshot"`
+	Refresh bool `json:"refresh,omitempty" jsonschema:"always fetch the live category menu (1 request)"`
 }
 
 type searchIn struct {
@@ -91,7 +97,7 @@ type searchIn struct {
 
 type adIn struct {
 	IDOrURL         string `json:"id_or_url" jsonschema:"numeric ad id (from search) or an olx.ua ad URL; a URL costs one extra request"`
-	Photos          int    `json:"photos,omitempty" jsonschema:"photo URLs to include, default 3"`
+	Photos          *int   `json:"photos,omitempty" jsonschema:"photo URLs to include: default 3, 0 for none"`
 	FullDescription bool   `json:"full_description,omitempty" jsonschema:"do not truncate the description (default cuts at 2000 chars)"`
 }
 
@@ -120,7 +126,7 @@ type emptyIn struct{}
 func (s *Server) register(srv *mcp.Server) {
 	mcp.AddTool(srv, &mcp.Tool{
 		Name:        "olx_categories",
-		Description: "List OLX.ua top-level categories (id | name | slug). Served from a built-in snapshot, no network.",
+		Description: "List OLX.ua top-level categories (id | name | slug). Built-in snapshot (or this session's last live refresh); no request unless refresh=true.",
 		Annotations: readOnly("OLX categories"),
 		InputSchema: schemaFor[categoriesIn](nil),
 	}, s.categories)
@@ -148,14 +154,14 @@ func (s *Server) register(srv *mcp.Server) {
 
 	mcp.AddTool(srv, &mcp.Tool{
 		Name:        "olx_watch_add",
-		Description: "Save a search as a watch. olx_watch_check then reports only new ads and price drops. Re-adding a name replaces it.",
-		Annotations: &mcp.ToolAnnotations{Title: "Add OLX watch", IdempotentHint: true, DestructiveHint: &no, OpenWorldHint: &no},
+		Description: "Save a search as a watch. olx_watch_check then reports only new ads and price drops. Re-adding a name with different filters replaces it and resets its baseline; identical filters change nothing.",
+		Annotations: &mcp.ToolAnnotations{Title: "Add OLX watch", IdempotentHint: true, DestructiveHint: &yes, OpenWorldHint: &no},
 		InputSchema: schemaFor[watchAddIn](func(p map[string]*jsonschema.Schema) { bounds(p["limit"], 1, 50) }),
 	}, s.watchAdd)
 
 	mcp.AddTool(srv, &mcp.Tool{
 		Name:        "olx_watch_check",
-		Description: "Re-run one watch (or all). NEW = posted since the last check, OLD = posted earlier but first seen now (bumped), DROP = price fell. First check records a baseline.",
+		Description: "Re-run one watch (or all) over its 50 most recently bumped ads (not every listing). NEW = posted since the last check, OLD = posted earlier but first seen now, DROP = price fell. First check records a baseline.",
 		Annotations: &mcp.ToolAnnotations{Title: "Check OLX watches", DestructiveHint: &no, OpenWorldHint: &yes},
 		InputSchema: schemaFor[watchCheckIn](nil),
 	}, s.watchCheck)
@@ -223,9 +229,9 @@ func (s *Server) ad(ctx context.Context, _ *mcp.CallToolRequest, in adIn) (*mcp.
 	if err != nil {
 		return nil, nil, err
 	}
-	photos := in.Photos
-	if photos <= 0 {
-		photos = 3
+	photos := 3 // omitted: default; an explicit 0 really means none
+	if in.Photos != nil {
+		photos = max(0, *in.Photos)
 	}
 	limit := 2000
 	if in.FullDescription {
@@ -277,6 +283,12 @@ func (s *Server) watchAdd(ctx context.Context, _ *mcp.CallToolRequest, in watchA
 		Query: strings.Join(strings.Fields(in.Query), " "), CategoryID: in.CategoryID, CityID: in.CityID,
 		PriceFrom: in.PriceFrom, PriceTo: in.PriceTo,
 	}
+	// The same rules olx_search applies, run before SQLite is opened, so a watch can
+	// never be saved that every later check would reject or silently ignore.
+	if err := (olx.SearchParams{Query: f.Query, CategoryID: f.CategoryID, CityID: f.CityID,
+		PriceFrom: f.PriceFrom, PriceTo: f.PriceTo}).Validate(); err != nil {
+		return nil, nil, err
+	}
 	if f.Query == "" && f.CategoryID == 0 && f.CityID == 0 {
 		return nil, nil, errors.New("give at least a query, category_id or city_id; a watch on all of OLX is meaningless")
 	}
@@ -289,10 +301,14 @@ func (s *Server) watchAdd(ctx context.Context, _ *mcp.CallToolRequest, in watchA
 		return nil, nil, err
 	}
 	raw, _ := json.Marshal(f)
-	if err := st.AddWatch(ctx, name, string(raw), limit); err != nil {
+	changed, err := st.AddWatch(ctx, name, string(raw), limit)
+	if err != nil {
 		return nil, nil, err
 	}
-	return text(fmt.Sprintf("watch %q saved: %s (inspects the %d newest ads per check). The first olx_watch_check records a baseline.",
+	if !changed {
+		return text(fmt.Sprintf("watch %q already exists with these filters: left as is, its baseline is kept.", name))
+	}
+	return text(fmt.Sprintf("watch %q saved: %s (inspects the %d most recently bumped ads per check). The first olx_watch_check records a baseline.",
 		name, f.describe(), limit))
 }
 
@@ -340,6 +356,17 @@ func (s *Server) watchCheck(ctx context.Context, _ *mcp.CallToolRequest, in watc
 	if err != nil {
 		return nil, nil, err
 	}
+	// One check at a time per process. This must be taken BEFORE the revisions are read:
+	// a call that read its revision and then queued would hold a revision the call ahead
+	// of it is about to replace, and be refused for no reason. A waiting call still
+	// honours its own context.
+	select {
+	case s.checkSem <- struct{}{}:
+		defer func() { <-s.checkSem }()
+	case <-ctx.Done():
+		return nil, nil, ctx.Err()
+	}
+
 	var watches []store.Watch
 	if in.Name != "" {
 		w, err := st.GetWatch(ctx, in.Name)
@@ -388,9 +415,11 @@ func (s *Server) checkOne(ctx context.Context, st *store.Store, w store.Watch) (
 	if err != nil {
 		return "", err
 	}
-	if res.Stale {
-		// Recording stale data would make "last checked" lie and could hide new ads.
-		return "", fmt.Errorf("could not refresh (state unchanged): %s", res.Warning)
+	if !res.Complete() {
+		// Recording stale or truncated data would make "last checked" lie and could
+		// hide new ads (they would later surface as OLD). Keep the typed cause so the
+		// caller can tell an upstream refusal from anything else.
+		return "", fmt.Errorf("could not get a complete, current result; nothing was recorded: %w", res.Cause)
 	}
 
 	obs := make([]store.Observed, len(res.Ads))
@@ -399,17 +428,20 @@ func (s *Server) checkOne(ctx context.Context, st *store.Store, w store.Watch) (
 		obs[i] = store.Observed{ID: a.ID, Price: a.Price.Value}
 		byID[a.ID] = a
 	}
-	diff, err := st.Observe(ctx, w.Name, obs)
+	// w.Rev was read before the fetch: if the watch was replaced, recreated or checked
+	// elsewhere since, Observe refuses and records nothing.
+	diff, err := st.Observe(ctx, w.Name, w.Rev, obs)
 	if err != nil {
 		return "", err
 	}
+	window := windowNote(res)
 
 	now := s.now()
 	var b strings.Builder
 	switch {
 	case diff.FirstRun:
-		fmt.Fprintf(&b, "watch %q: baseline recorded, %d ads currently match (%s). Future checks report only changes.\n",
-			w.Name, len(res.Ads), f.describe())
+		fmt.Fprintf(&b, "watch %q: baseline recorded (%s; %s). Future checks report only changes.\n",
+			w.Name, f.describe(), window)
 		for i, id := range diff.New {
 			if i == baselinePreview {
 				fmt.Fprintf(&b, "... and %d more\n", len(diff.New)-baselinePreview)
@@ -418,8 +450,8 @@ func (s *Server) checkOne(ctx context.Context, st *store.Store, w store.Watch) (
 			b.WriteString(adLine(byID[id], now) + "\n")
 		}
 	case len(diff.New) == 0 && len(diff.Drops) == 0:
-		fmt.Fprintf(&b, "watch %q: nothing new (%d ads inspected, last check %s ago)\n",
-			w.Name, len(res.Ads), fmtAge(now.Sub(w.LastCheck)))
+		fmt.Fprintf(&b, "watch %q: nothing new (%s, last check %s ago)\n",
+			w.Name, window, fmtAge(now.Sub(w.LastCheck)))
 	default:
 		// NEW = posted since the previous check. OLD = posted earlier but first seen by
 		// this watch now: bumped back into the newest-50 window or boosted into view.
@@ -431,7 +463,7 @@ func (s *Server) checkOne(ctx context.Context, st *store.Store, w store.Watch) (
 				older = append(older, a)
 			}
 		}
-		fmt.Fprintf(&b, "watch %q: %d new, %d older, %d price drops\n", w.Name, len(fresh), len(older), len(diff.Drops))
+		fmt.Fprintf(&b, "watch %q: %d new, %d older, %d price drops (%s)\n", w.Name, len(fresh), len(older), len(diff.Drops), window)
 		for _, a := range fresh {
 			b.WriteString("NEW  " + adLine(a, now) + "\n")
 		}
@@ -441,11 +473,8 @@ func (s *Server) checkOne(ctx context.Context, st *store.Store, w store.Watch) (
 		for _, d := range diff.Drops {
 			a := byID[d.ID]
 			fmt.Fprintf(&b, "DROP %d | %s -> %s | %s | %s\n", d.ID,
-				strconv.FormatFloat(d.Old, 'f', -1, 64), strconv.FormatFloat(d.New, 'f', -1, 64), clean(a.Title), a.URL)
+				strconv.FormatFloat(d.Old, 'f', -1, 64), strconv.FormatFloat(d.New, 'f', -1, 64), clean(a.Title), cleanURL(a.URL))
 		}
-	}
-	if res.Warning != "" {
-		b.WriteString("WARNING: " + res.Warning + "\n")
 	}
 	return b.String(), nil
 }

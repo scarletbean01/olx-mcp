@@ -5,6 +5,7 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"unicode"
 	"unicode/utf8"
 
 	"olx-mcp/internal/olx"
@@ -17,9 +18,29 @@ import (
 // Compared with JSON this repeats no keys, which is where most tokens go on a
 // 20-ad page. The column legend lives once in the tool description.
 
+// clean makes a free-text field safe for one pipe-delimited line: control
+// characters (including newlines) become spaces, runs of space collapse, and the
+// delimiter itself is replaced.
 func clean(s string) string {
+	s = strings.Map(func(r rune) rune {
+		if unicode.IsControl(r) {
+			return ' '
+		}
+		return r
+	}, s)
 	s = strings.Join(strings.Fields(s), " ")
 	return strings.ReplaceAll(s, "|", "/")
+}
+
+// cleanURL keeps a URL usable while making it a single token on its line.
+func cleanURL(u string) string {
+	u = strings.Map(func(r rune) rune {
+		if unicode.IsControl(r) {
+			return -1
+		}
+		return r
+	}, strings.TrimSpace(u))
+	return strings.NewReplacer(" ", "%20", "|", "%7C").Replace(u)
 }
 
 func fmtDate(t, now time.Time) string {
@@ -80,7 +101,7 @@ func flags(a olx.Ad) string {
 
 func adLine(a olx.Ad, now time.Time) string {
 	return fmt.Sprintf("%d | %s | %s | %s | %s | %s | %s",
-		a.ID, fmtPrice(a.Price), clean(a.Title), place(a), fmtDate(a.Created, now), flags(a), a.URL)
+		a.ID, fmtPrice(a.Price), clean(a.Title), place(a), fmtDate(a.Created, now), flags(a), cleanURL(a.URL))
 }
 
 func fmtAge(d time.Duration) string {
@@ -97,9 +118,9 @@ func fmtAge(d time.Duration) string {
 func staleNote(stale bool, age time.Duration, warning string) string {
 	switch {
 	case stale:
-		return fmt.Sprintf("WARNING: STALE data, cached %s ago. %s\n", fmtAge(age), warning)
+		return fmt.Sprintf("WARNING: STALE data, cached %s ago. %s\n", fmtAge(age), clean(warning))
 	case warning != "":
-		return "WARNING: " + warning + "\n"
+		return "WARNING: " + clean(warning) + "\n"
 	}
 	return ""
 }
@@ -107,10 +128,11 @@ func staleNote(stale bool, age time.Duration, warning string) string {
 func formatSearch(res *olx.SearchResult, label string, now time.Time) string {
 	var b strings.Builder
 	b.WriteString(staleNote(res.Stale, res.Age, res.Warning))
+	label = clean(label)
 	if len(res.Ads) == 0 {
 		fmt.Fprintf(&b, "0 results for %s", label)
 		if res.Offset > 0 {
-			fmt.Fprintf(&b, " at offset %d", res.Offset)
+			fmt.Fprintf(&b, " at offset %d (about %d match in total)", res.Offset, res.Total)
 		}
 		b.WriteByte('\n')
 		return b.String()
@@ -147,7 +169,7 @@ func formatAd(r *olx.AdResult, photos, descLimit int, now time.Time) string {
 	if f := flags(a); f != "" {
 		fmt.Fprintf(&b, " | %s", f)
 	}
-	fmt.Fprintf(&b, "\n%s\n", a.URL)
+	fmt.Fprintf(&b, "\n%s\n", cleanURL(a.URL))
 	if len(a.Params) > 0 {
 		parts := make([]string, 0, len(a.Params))
 		for _, p := range a.Params {
@@ -163,7 +185,11 @@ func formatAd(r *olx.AdResult, photos, descLimit int, now time.Time) string {
 		}
 	}
 	if n := min(photos, len(a.Photos)); n > 0 {
-		fmt.Fprintf(&b, "photos (%d of %d): %s\n", n, len(a.Photos), strings.Join(a.Photos[:n], " "))
+		urls := make([]string, n)
+		for i, p := range a.Photos[:n] {
+			urls[i] = cleanURL(p)
+		}
+		fmt.Fprintf(&b, "photos (%d of %d): %s\n", n, len(a.Photos), strings.Join(urls, " "))
 	}
 	return b.String()
 }
@@ -171,11 +197,20 @@ func formatAd(r *olx.AdResult, photos, descLimit int, now time.Time) string {
 func formatCategories(res *olx.CategoriesResult) string {
 	var b strings.Builder
 	if res.Warning != "" {
-		b.WriteString("WARNING: " + res.Warning + "\n")
+		b.WriteString("WARNING: " + clean(res.Warning) + "\n")
 	}
 	fmt.Fprintf(&b, "top-level categories (%s); id | name | slug\n", res.Source)
 	for _, c := range res.Categories {
-		fmt.Fprintf(&b, "%d | %s | %s\n", c.ID, clean(c.Name), c.Slug)
+		fmt.Fprintf(&b, "%d | %s | %s\n", c.ID, clean(c.Name), clean(c.Slug))
 	}
 	return b.String()
+}
+
+// windowNote tells the model how much of the result a watch actually looked at: a
+// check inspects a bounded window ordered by last bump, not every listing.
+func windowNote(res *olx.SearchResult) string {
+	if res.More {
+		return fmt.Sprintf("inspected the %d most recently bumped of ~%d matching ads; older ones are not checked", len(res.Ads), res.Total)
+	}
+	return fmt.Sprintf("inspected all %d matching ads", len(res.Ads))
 }

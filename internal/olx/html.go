@@ -159,14 +159,16 @@ type CategoriesResult struct {
 	Warning    string
 }
 
-// Categories returns the top-level categories. The built-in snapshot costs no
-// request and categories change rarely, so a live fetch only happens on refresh.
+// Categories returns the top-level categories. Categories change rarely, so
+// without refresh no request is made: the answer is the last live refresh of this
+// process if there was one, else the built-in snapshot. With refresh the live menu
+// is always fetched (subject to the shared limiter), whatever is cached.
 func (c *Client) Categories(ctx context.Context, refresh bool) (*CategoriesResult, error) {
-	if hit, ok := c.cats.Get("live"); ok && hit.Fresh {
-		return &CategoriesResult{Categories: hit.Value, Source: "live"}, nil
-	}
 	snap := &CategoriesResult{Categories: embeddedCategories(), Source: "snapshot"}
 	if !refresh {
+		if hit, ok := c.cats.Get("live"); ok && hit.Fresh {
+			return &CategoriesResult{Categories: hit.Value, Source: "live"}, nil
+		}
 		return snap, nil
 	}
 	cats, err := func() ([]Category, error) {
@@ -195,10 +197,16 @@ func (c *Client) ResolveAdID(ctx context.Context, ref string) (int64, error) {
 		return n, nil
 	}
 	u, err := url.Parse(ref)
-	if err != nil || (u.Scheme != "https" && u.Scheme != "http") || !isOLXHost(u.Hostname()) {
+	if err != nil || u.Host == "" {
 		return 0, badInput("expected a numeric ad id or an https://www.olx.ua/... ad URL, got %q", ref)
 	}
-	norm := u.Scheme + "://" + u.Host + u.Path
+	if u.Scheme == "http" { // pasted links: upgrade the scheme, the host policy below still decides
+		u.Scheme = "https"
+	}
+	if err := originAllowed(u); err != nil {
+		return 0, badInput("expected a numeric ad id or an https://www.olx.ua/... ad URL: %v", err)
+	}
+	norm := "https://" + u.Host + u.Path
 	if hit, ok := c.urlIDs.Get(norm); ok {
 		return hit.Value, nil
 	}

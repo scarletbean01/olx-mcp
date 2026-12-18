@@ -2,18 +2,21 @@ package olx
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"net/http"
-	"net/http/httptest"
 	"net/url"
 	"os"
+	"regexp"
 	"strconv"
 	"strings"
 	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
+
+	"olx-mcp/internal/olx/olxtest"
 )
 
 // fakeOffer is the smallest offer the parser accepts, in OLX's JSON shape.
@@ -58,9 +61,8 @@ func (f *fakeOLX) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		strings.Join(items, ","), f.organic)
 }
 
-func testConfig(base string) Config {
+func testConfig() Config {
 	cfg := DefaultConfig()
-	cfg.BaseURL = base
 	cfg.RateInterval = time.Millisecond
 	cfg.Jitter = 0
 	cfg.RetryBase = time.Millisecond
@@ -68,11 +70,11 @@ func testConfig(base string) Config {
 	return cfg
 }
 
+// newTestClient serves h in-process under the real olx.ua origin: no sockets, so
+// tests cannot reach the network, and the production origin policy stays active.
 func newTestClient(t *testing.T, h http.Handler) *Client {
 	t.Helper()
-	srv := httptest.NewServer(h)
-	t.Cleanup(srv.Close)
-	return New(testConfig(srv.URL))
+	return New(testConfig(), WithTransport(olxtest.Transport(h)))
 }
 
 func ids(ads []Ad) []int64 {
@@ -168,7 +170,7 @@ func TestSearchMapsFilters(t *testing.T) {
 }
 
 func TestSearchValidation(t *testing.T) {
-	c := New(testConfig("http://127.0.0.1:1")) // must never be contacted
+	c := New(testConfig(), WithTransport(olxtest.Transport(olxtest.Forbidden(t.Errorf)))) // must never be contacted
 	ctx := context.Background()
 	for name, p := range map[string]SearchParams{
 		"offset cap":  {Offset: 1000},
@@ -330,28 +332,28 @@ func TestSharedLimiterSpacesAllRequests(t *testing.T) {
 	var mu sync.Mutex
 	var stamps []time.Time
 	f := &fakeOLX{organic: 5}
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	cfg := testConfig()
+	cfg.RateInterval = 60 * time.Millisecond
+	cfg.Jitter = 80 * time.Millisecond // larger than the interval: jitter applied after admission would visibly shrink gaps
+	c := New(cfg, WithTransport(olxtest.Transport(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		mu.Lock()
 		stamps = append(stamps, time.Now())
 		mu.Unlock()
 		f.ServeHTTP(w, r)
-	}))
-	defer srv.Close()
-	cfg := testConfig(srv.URL)
-	cfg.RateInterval = 60 * time.Millisecond
-	c := New(cfg)
+	}))))
 	var wg sync.WaitGroup
-	for i := 0; i < 4; i++ {
+	const n = 8
+	for i := 0; i < n; i++ {
 		wg.Add(1)
 		go func() { defer wg.Done(); _, _ = c.Search(context.Background(), SearchParams{Query: strconv.Itoa(i)}) }()
 	}
 	wg.Wait()
-	if len(stamps) != 4 {
+	if len(stamps) != n {
 		t.Fatalf("stamps=%d", len(stamps))
 	}
 	for i := 1; i < len(stamps); i++ {
-		if gap := stamps[i].Sub(stamps[i-1]); gap < 45*time.Millisecond {
-			t.Fatalf("requests %d and %d only %v apart; limiter not enforced", i-1, i, gap)
+		if gap := stamps[i].Sub(stamps[i-1]); gap < 57*time.Millisecond {
+			t.Fatalf("requests %d and %d only %v apart; spacing must never be below the interval", i-1, i, gap)
 		}
 	}
 }
@@ -361,6 +363,11 @@ func TestAdFetchCacheAndNotFound(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	var env struct{ Data struct{ ID int64 } }
+	if err := json.Unmarshal(adJSON, &env); err != nil || env.Data.ID == 0 {
+		t.Fatalf("fixture has no ad id: %v", err)
+	}
+	id := env.Data.ID
 	var hits atomic.Int32
 	c := newTestClient(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		hits.Add(1)
@@ -371,18 +378,42 @@ func TestAdFetchCacheAndNotFound(t *testing.T) {
 		w.Write(adJSON)
 	}))
 	ctx := context.Background()
-	r1, err := c.Ad(ctx, 123)
-	if err != nil || r1.Ad.ID == 0 || r1.Ad.Title == "" {
+	r1, err := c.Ad(ctx, id)
+	if err != nil || r1.Ad.ID != id || r1.Ad.Title == "" {
 		t.Fatalf("ad=%+v err=%v", r1, err)
 	}
 	if strings.Contains(r1.Ad.Description, "<br") || strings.Contains(r1.Ad.Description, "&nbsp;") {
 		t.Fatalf("description not cleaned: %q", r1.Ad.Description)
 	}
-	if _, err := c.Ad(ctx, 123); err != nil || hits.Load() != 1 {
+	if _, err := c.Ad(ctx, id); err != nil || hits.Load() != 1 {
 		t.Fatalf("second call must be cached: hits=%d err=%v", hits.Load(), err)
 	}
 	if _, err := c.Ad(ctx, 404); !errors.Is(err, ErrNotFound) {
 		t.Fatalf("err=%v, want ErrNotFound", err)
+	}
+}
+
+// OLX answering with a different ad (or none) must neither be shown nor cached under the requested id.
+func TestAdRejectsMismatchedOrInvalidID(t *testing.T) {
+	var hits atomic.Int32
+	c := newTestClient(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		hits.Add(1)
+		fmt.Fprintf(w, `{"data":%s}`, fakeOffer(777, 1)) // always ad 777
+	}))
+	ctx := context.Background()
+	if _, err := c.Ad(ctx, 5); err == nil || !strings.Contains(err.Error(), "777") {
+		t.Fatalf("err=%v, want a mismatch error", err)
+	}
+	if _, err := c.Ad(ctx, 5); err == nil || hits.Load() != 2 {
+		t.Fatalf("a mismatched answer must not be cached: hits=%d err=%v", hits.Load(), err)
+	}
+	for _, bad := range []int64{0, -3} {
+		if _, err := c.Ad(ctx, bad); !errors.Is(err, errBadInput) {
+			t.Errorf("id %d: err=%v, want bad input", bad, err)
+		}
+	}
+	if _, err := c.Ad(ctx, 777); err != nil {
+		t.Fatalf("a matching answer must work: %v", err)
 	}
 }
 
@@ -482,8 +513,9 @@ func TestParseOfferToleratesOddShapes(t *testing.T) {
 }
 
 // OLX can return one ad twice on a page: promoted at the top AND at its organic rank.
-// The organic copy must survive, in its organic position, exactly once.
-func TestOrganicCopyBeatsPromotedDuplicate(t *testing.T) {
+// The ad must survive exactly once, keep its first position (offsets already handed
+// out must not shift) and lose its promoted flag, since it is also an organic match.
+func TestDuplicateAcrossPromotedAndOrganicKeepsFirstPosition(t *testing.T) {
 	// data[]: 0=promoted(7) 1=promoted(8) 2=organic(1) 3=organic(7) 4=organic(2) 5=promoted(2)
 	body := fmt.Sprintf(`{"data":[%s,%s,%s,%s,%s,%s],"metadata":{"visible_total_count":4,
 		"source":{"promoted":[0,1,5],"organic":[2,3,4]}}}`,
@@ -494,8 +526,8 @@ func TestOrganicCopyBeatsPromotedDuplicate(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got, want := fmt.Sprint(ids(res.Ads)), "[8 1 7 2]"; got != want {
-		t.Fatalf("ads = %s, want %s (ad 7 must sit at its organic rank, once)", got, want)
+	if got, want := fmt.Sprint(ids(res.Ads)), "[7 8 1 2]"; got != want {
+		t.Fatalf("ads = %s, want %s (each once, first position kept)", got, want)
 	}
 	for _, a := range res.Ads {
 		if a.Promoted != (a.ID == 8) {
@@ -551,6 +583,84 @@ func TestSortedQueriesReorderPromotedExtras(t *testing.T) {
 		res, err := c.Search(context.Background(), SearchParams{Sort: sort})
 		if err != nil || fmt.Sprint(ids(res.Ads)) != want {
 			t.Errorf("sort %s: got %v err=%v, want %s", sort, ids(res.Ads), err, want)
+		}
+	}
+}
+
+// A JSON null (or missing) price value is "unknown", never zero: zero would sort
+// as free and make a later real price look like a drop. Explicit 0 stays 0.
+func TestPriceNullMissingAndZeroAreDistinct(t *testing.T) {
+	for name, tc := range map[string]struct {
+		value string
+		want  *float64
+	}{
+		"null":     {`{"value":null,"label":"Договірна"}`, nil},
+		"missing":  {`{"label":"Договірна"}`, nil},
+		"zero":     {`{"value":0,"label":"Безкоштовно"}`, ptr(0.0)},
+		"positive": {`{"value":1500,"label":"1 500 грн."}`, ptr(1500.0)},
+	} {
+		ad, err := parseOffer([]byte(`{"id":1,"params":[{"key":"price","value":` + tc.value + `}]}`))
+		if err != nil {
+			t.Fatalf("%s: %v", name, err)
+		}
+		switch {
+		case tc.want == nil && ad.Price.Value != nil:
+			t.Errorf("%s: price = %v, want unknown (nil)", name, *ad.Price.Value)
+		case tc.want != nil && (ad.Price.Value == nil || *ad.Price.Value != *tc.want):
+			t.Errorf("%s: price = %v, want %v", name, ad.Price.Value, *tc.want)
+		}
+	}
+}
+
+func ptr[T any](v T) *T { return &v }
+
+// Fixtures are real captures; they must not carry seller identity or contact data.
+func TestFixturesCarryNoSellerData(t *testing.T) {
+	phone := regexp.MustCompile(`(?:\+?38)?[\s(-]*0\d{2}[\s)\-.]*\d{3}[\s\-.]*\d{2}[\s\-.]*\d{2}|"name":\s*"\d{9,}"`)
+	for _, f := range []string{"testdata/ad.json", "testdata/search_page.json"} {
+		raw, err := os.ReadFile(f)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var doc struct {
+			Data json.RawMessage `json:"data"`
+		}
+		if err := json.Unmarshal(raw, &doc); err != nil {
+			t.Fatal(err)
+		}
+		offers := []json.RawMessage{doc.Data}
+		if len(doc.Data) > 0 && doc.Data[0] == '[' {
+			if err := json.Unmarshal(doc.Data, &offers); err != nil {
+				t.Fatal(err)
+			}
+		}
+		for _, o := range offers {
+			var m map[string]json.RawMessage
+			_ = json.Unmarshal(o, &m)
+			var user struct {
+				ID   int64  `json:"id"`
+				Name string `json:"name"`
+			}
+			_ = json.Unmarshal(m["user"], &user)
+			if user.ID != 1 || user.Name != "Seller" {
+				t.Errorf("%s: user is not the placeholder: %s", f, m["user"])
+			}
+			var mp struct{ Lat, Lon float64 }
+			_ = json.Unmarshal(m["map"], &mp)
+			if mp.Lat != 0 || mp.Lon != 0 {
+				t.Errorf("%s: real coordinates present: %s", f, m["map"])
+			}
+			if string(m["partner"]) != "null" {
+				t.Errorf("%s: partner not scrubbed: %s", f, m["partner"])
+			}
+		}
+		for _, bad := range []string{`"search_id"`, `"links"`} {
+			if strings.Contains(string(raw), bad) {
+				t.Errorf("%s still contains %s", f, bad)
+			}
+		}
+		if m := phone.FindString(string(raw)); m != "" {
+			t.Errorf("%s contains a phone-like value: %q", f, m)
 		}
 	}
 }

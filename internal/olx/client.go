@@ -22,24 +22,37 @@ import (
 )
 
 const (
-	maxBody     = 8 << 20
-	maxSearches = 64
+	maxBody       = 8 << 20
+	maxSearches   = 64
+	maxRetryAfter = 24 * time.Hour // only guards against absurd values; a valid deadline is honoured
 )
 
-// Client talks to OLX. All requests - search, ad, categories - go through one
-// rate limiter and one circuit breaker, so no tool can cause a burst.
+// Option customises a Client.
+type Option func(*Client)
+
+// WithTransport replaces the network transport. Tests inject an in-process one
+// (see package olxtest). The origin policy, rate limiter and circuit breaker
+// still wrap it, so production rules are exercised rather than bypassed.
+func WithTransport(rt http.RoundTripper) Option { return func(c *Client) { c.base = rt } }
+
+// Client talks to OLX. Every outbound HTTP attempt - search, ad, categories,
+// retries and redirect hops alike - passes one gate (see gate.RoundTrip): origin
+// check, circuit breaker, shared Retry-After deadline, then the rate limiter.
+// The policy is per process; several server processes do not coordinate.
 type Client struct {
 	cfg     Config
 	http    *http.Client
+	base    http.RoundTripper
 	lim     *rate.Limiter
 	breaker *policy.Breaker
 	now     func() time.Time
 	sleep   func(context.Context, time.Duration) error
 
 	blockStatus atomic.Int32 // HTTP status that last opened the breaker
+	notBefore   atomic.Int64 // unix nanos: no request may be sent before this (Retry-After)
 
 	mu       sync.Mutex
-	searches map[string]*searchState
+	searches map[string]*searchEntry
 
 	ads    *policy.Cache[int64, Ad]
 	urlIDs *policy.Cache[string, int64]
@@ -47,33 +60,37 @@ type Client struct {
 	sf     singleflight.Group
 }
 
-func New(cfg Config) *Client {
+func New(cfg Config, opts ...Option) *Client {
 	now := time.Now
 	tr := http.DefaultTransport.(*http.Transport).Clone()
 	tr.MaxIdleConnsPerHost = 2
 	c := &Client{
-		cfg: cfg,
-		http: &http.Client{
-			Timeout:   cfg.Timeout,
-			Transport: tr,
-			CheckRedirect: func(req *http.Request, via []*http.Request) error {
-				if len(via) >= 5 {
-					return errors.New("too many redirects")
-				}
-				if !isOLXHost(req.URL.Hostname()) {
-					return fmt.Errorf("refusing redirect to %s", req.URL.Hostname())
-				}
-				return nil
-			},
-		},
+		cfg:      cfg,
+		base:     tr,
 		lim:      rate.NewLimiter(rate.Every(max(cfg.RateInterval, time.Nanosecond)), 1),
 		breaker:  policy.NewBreaker(now),
 		now:      now,
 		sleep:    sleepCtx,
-		searches: make(map[string]*searchState),
+		searches: make(map[string]*searchEntry),
 		ads:      policy.NewCache[int64, Ad](cfg.CacheTTL, cfg.MaxStale, 512, now),
 		urlIDs:   policy.NewCache[string, int64](24*time.Hour, 30*24*time.Hour, 512, now),
 		cats:     policy.NewCache[string, []Category](24*time.Hour, 30*24*time.Hour, 1, now),
+	}
+	for _, o := range opts {
+		o(c)
+	}
+	c.http = &http.Client{
+		Timeout:   cfg.Timeout,
+		Transport: gate{c},
+		CheckRedirect: func(req *http.Request, via []*http.Request) error {
+			if len(via) >= 5 {
+				return errors.New("too many redirects")
+			}
+			if err := originAllowed(req.URL); err != nil {
+				return fmt.Errorf("refusing redirect to %s: %w", req.URL.Redacted(), err)
+			}
+			return nil
+		},
 	}
 	return c
 }
@@ -92,23 +109,78 @@ func sleepCtx(ctx context.Context, d time.Duration) error {
 	}
 }
 
-func isOLXHost(h string) bool {
-	h = strings.ToLower(h)
-	return h == "olx.ua" || strings.HasSuffix(h, ".olx.ua") || isLoopback(h)
-}
-
-// isLoopback keeps httptest servers usable; real traffic never targets them.
-func isLoopback(h string) bool { return h == "127.0.0.1" || h == "localhost" || h == "::1" }
-
-// wait takes one slot from the shared limiter, plus a little jitter.
-func (c *Client) wait(ctx context.Context) error {
-	if err := c.lim.Wait(ctx); err != nil {
-		return err
+// originAllowed is the only definition of "where this client may connect":
+// https on an olx.ua host, default port, no credentials. It applies to the
+// configured base URL, to user-supplied ad URLs and to every redirect hop.
+func originAllowed(u *url.URL) error {
+	if u.Scheme != "https" {
+		return fmt.Errorf("scheme %q is not allowed, only https", u.Scheme)
 	}
-	if c.cfg.Jitter > 0 {
-		return c.sleep(ctx, time.Duration(rand.Int64N(int64(c.cfg.Jitter))))
+	if u.User != nil {
+		return errors.New("credentials in the URL are not allowed")
+	}
+	h := strings.ToLower(u.Hostname())
+	if h != "olx.ua" && !strings.HasSuffix(h, ".olx.ua") {
+		return fmt.Errorf("host %q is not an olx.ua host", h)
+	}
+	if p := u.Port(); p != "" && p != "443" {
+		return fmt.Errorf("port %s is not allowed", p)
 	}
 	return nil
+}
+
+// gate is the http.RoundTripper every request goes through.
+type gate struct{ c *Client }
+
+func (g gate) RoundTrip(req *http.Request) (*http.Response, error) {
+	c := g.c
+	if err := originAllowed(req.URL); err != nil {
+		return nil, fmt.Errorf("%w: %v", errBadInput, err)
+	}
+	if c.breaker.Allow() != nil {
+		return nil, c.blocked()
+	}
+	if err := c.wait(req.Context()); err != nil {
+		return nil, err
+	}
+	if c.breaker.Allow() != nil { // may have opened while this call queued
+		return nil, c.blocked()
+	}
+	resp, err := c.base.RoundTrip(req)
+	if err == nil && (resp.StatusCode == http.StatusForbidden || resp.StatusCode == http.StatusUnauthorized) {
+		// Trip on the status line, before any body is read, and for redirect hops too.
+		c.trip(resp.StatusCode, c.cfg.Cooldown)
+	}
+	return resp, err
+}
+
+// wait blocks until a request may be sent. Jitter comes first and the limiter
+// last, so jitter can only widen the spacing the limiter guarantees, never shrink it.
+func (c *Client) wait(ctx context.Context) error {
+	if j := c.cfg.Jitter; j > 0 {
+		if err := c.sleep(ctx, time.Duration(rand.Int64N(int64(j)))); err != nil {
+			return err
+		}
+	}
+	for { // the shared Retry-After deadline applies to every caller, not just the one that saw the 429
+		d := time.Unix(0, c.notBefore.Load()).Sub(c.now())
+		if d <= 0 {
+			break
+		}
+		if err := c.sleep(ctx, d); err != nil {
+			return err
+		}
+	}
+	return c.lim.Wait(ctx)
+}
+
+func (c *Client) holdUntil(t time.Time) {
+	for {
+		cur := c.notBefore.Load()
+		if t.UnixNano() <= cur || c.notBefore.CompareAndSwap(cur, t.UnixNano()) {
+			return
+		}
+	}
 }
 
 func (c *Client) blocked() error {
@@ -125,21 +197,10 @@ func (c *Client) trip(status int, d time.Duration) {
 	c.breaker.Trip(d, "HTTP "+strconv.Itoa(status))
 }
 
-// get performs one polite GET: limiter -> breaker -> request, with bounded
-// retry for 429 (honouring Retry-After) and 5xx. 403 is never retried:
-// it means an IP ban and retrying only extends it.
+// get performs one GET with bounded retry for 429 and 5xx. 403 is never
+// retried: it means an IP ban and retrying only extends it.
 func (c *Client) get(ctx context.Context, rawURL, accept string) ([]byte, error) {
-	if c.breaker.Allow() != nil {
-		return nil, c.blocked()
-	}
 	for attempt := 0; ; attempt++ {
-		if err := c.wait(ctx); err != nil {
-			return nil, err
-		}
-		// the breaker may have opened while we queued behind the limiter
-		if c.breaker.Allow() != nil {
-			return nil, c.blocked()
-		}
 		req, err := http.NewRequestWithContext(ctx, http.MethodGet, rawURL, nil)
 		if err != nil {
 			return nil, fmt.Errorf("%w: %v", errBadInput, err)
@@ -155,32 +216,47 @@ func (c *Client) get(ctx context.Context, rawURL, accept string) ([]byte, error)
 		}
 		resp, err := c.http.Do(req)
 		if err != nil {
+			var be *BlockedError
+			if errors.As(err, &be) {
+				return nil, be
+			}
+			if errors.Is(err, errBadInput) {
+				return nil, err
+			}
 			return nil, fmt.Errorf("request failed: %w", err)
-		}
-		body, rerr := io.ReadAll(io.LimitReader(resp.Body, maxBody))
-		resp.Body.Close()
-		if rerr != nil {
-			return nil, fmt.Errorf("reading response: %w", rerr)
 		}
 
 		switch st := resp.StatusCode; {
 		case st == http.StatusOK:
+			body, rerr := io.ReadAll(io.LimitReader(resp.Body, maxBody))
+			resp.Body.Close()
+			if rerr != nil {
+				return nil, fmt.Errorf("reading response: %w", rerr)
+			}
 			return body, nil
 		case st == http.StatusNotFound:
+			resp.Body.Close()
 			return nil, ErrNotFound
 		case st == http.StatusUnauthorized || st == http.StatusForbidden:
-			c.trip(st, c.cfg.Cooldown)
+			resp.Body.Close() // the gate already opened the circuit
 			return nil, c.blocked()
 		case st == http.StatusTooManyRequests:
-			d := retryAfter(resp.Header, c.cfg.RetryBase<<attempt)
+			resp.Body.Close()
+			d, explicit := retryAfter(resp.Header, c.now(), c.cfg.RetryBase<<attempt)
+			if explicit && d > c.cfg.MaxRetryWait {
+				// A valid long deadline: do not wait inside this call and do not
+				// retry before it. End the call; everyone is blocked until then.
+				c.trip(st, d)
+				return nil, c.blocked()
+			}
 			if attempt >= c.cfg.Retries429 {
 				c.trip(st, max(d, time.Minute))
 				return nil, c.blocked()
 			}
-			if err := c.sleep(ctx, d); err != nil {
-				return nil, err
-			}
+			c.holdUntil(c.now().Add(d)) // shared: concurrent callers wait too
 		case st >= 500:
+			body, _ := io.ReadAll(io.LimitReader(resp.Body, 4<<10))
+			resp.Body.Close()
 			if attempt >= 2 {
 				return nil, &APIError{Status: st, Detail: apiDetail(body)}
 			}
@@ -188,21 +264,26 @@ func (c *Client) get(ctx context.Context, rawURL, accept string) ([]byte, error)
 				return nil, err
 			}
 		default:
+			body, _ := io.ReadAll(io.LimitReader(resp.Body, 4<<10))
+			resp.Body.Close()
 			return nil, &APIError{Status: st, Detail: apiDetail(body)}
 		}
 	}
 }
 
-func retryAfter(h http.Header, fallback time.Duration) time.Duration {
+// retryAfter parses Retry-After (seconds or an HTTP date). explicit reports
+// whether the server gave a deadline; a valid one is never shortened. Without it
+// the caller's own backoff applies, capped at 30 s.
+func retryAfter(h http.Header, now time.Time, fallback time.Duration) (d time.Duration, explicit bool) {
 	if v := h.Get("Retry-After"); v != "" {
 		if n, err := strconv.Atoi(v); err == nil && n >= 0 {
-			return min(time.Duration(n)*time.Second, 5*time.Minute)
+			return min(time.Duration(n)*time.Second, maxRetryAfter), true
 		}
 		if t, err := http.ParseTime(v); err == nil {
-			return min(max(time.Until(t), 0), 5*time.Minute)
+			return min(max(t.Sub(now), 0), maxRetryAfter), true
 		}
 	}
-	return min(fallback, 30*time.Second)
+	return min(fallback, 30*time.Second), false
 }
 
 // apiDetail extracts the human message from OLX's error envelope.
@@ -257,6 +338,9 @@ type AdResult struct {
 
 // Ad returns the full detail of one ad by numeric id.
 func (c *Client) Ad(ctx context.Context, id int64) (*AdResult, error) {
+	if id <= 0 {
+		return nil, badInput("ad id must be positive, got %d", id)
+	}
 	hit, cached := c.ads.Get(id)
 	if cached && hit.Fresh {
 		return &AdResult{Ad: hit.Value, Age: hit.Age}, nil
@@ -276,6 +360,9 @@ func (c *Client) Ad(ctx context.Context, id int64) (*AdResult, error) {
 		ad, err := parseOffer(raw)
 		if err != nil {
 			return nil, fmt.Errorf("parsing ad %d: %w", id, err)
+		}
+		if ad.ID != id { // never cache (or show) a different ad under this id
+			return nil, fmt.Errorf("OLX returned ad %d for request %d", ad.ID, id)
 		}
 		c.ads.Set(id, ad)
 		return ad, nil

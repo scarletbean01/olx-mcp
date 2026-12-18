@@ -1,18 +1,16 @@
+//go:build live
+
 package olx
 
 import (
 	"context"
-	"os"
 	"testing"
 	"time"
 )
 
 // TestLive talks to the real olx.ua (about 7 requests, spaced by the limiter).
-// It is skipped unless OLX_LIVE=1:  devenv shell -- smoke
+// The build tag keeps it out of every normal `go test`; run it with:  smoke
 func TestLive(t *testing.T) {
-	if os.Getenv("OLX_LIVE") != "1" {
-		t.Skip("set OLX_LIVE=1 to run against olx.ua")
-	}
 	ctx, cancel := context.WithTimeout(context.Background(), 90*time.Second)
 	defer cancel()
 	c := New(ConfigFromEnv())

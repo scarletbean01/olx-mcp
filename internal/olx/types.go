@@ -122,9 +122,17 @@ type SearchResult struct {
 	Offset int
 	More   bool // more results exist past Offset+len(Ads)
 
-	// Stale is true when OLX refused the request and a cached result was
-	// served instead; Age says how old it is and Warning says why.
+	// Stale: OLX refused the request and an older cached snapshot was served
+	// (Age says how old). Partial: a later page failed, so the list is fresh but
+	// incomplete. In both cases Cause is the typed error (e.g. *BlockedError) and
+	// Warning its text. Callers that must act only on complete, current data
+	// (saved watches) have to reject both; interactive search can show them.
 	Stale   bool
+	Partial bool
 	Age     time.Duration
 	Warning string
+	Cause   error
 }
+
+// Complete reports whether the result is both current and not truncated by a failure.
+func (r *SearchResult) Complete() bool { return !r.Stale && !r.Partial }

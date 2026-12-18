@@ -71,27 +71,13 @@
    "key_params": [],
    "business": true,
    "user": {
-    "id": 31695493,
-    "created": "2015-03-26T16:25:00+02:00",
-    "other_ads_enabled": true,
-    "name": "Андрей",
-    "logo": null,
-    "logo_ad_page": null,
-    "social_network_account_type": null,
-    "photo": null,
-    "banner_mobile": "",
-    "banner_desktop": "",
-    "company_name": "staffbestprice",
-    "about": "Продаж техники Apple (iPhone, iPad, MacBook). Одеса та Миколаїв\r\n\r\nНові ноутбуки Asus, Acer, HP, Lenovo, Dell. etc.\r\nНові квадрокоптери DJI.\r\n\r\nМожливий опт. Пишіть, дамо прайси.\r\nТакож купимо ваш товар! Майже будь-яка електроніка.",
-    "b2c_business_page": false,
-    "is_online": false,
-    "last_seen": "2026-12-15T12:54:47+02:00",
-    "seller_type": null,
-    "uuid": "40c68431-2c4a-47fc-ae35-85e88af01e19"
+    "id": 1,
+    "name": "Seller",
+    "seller_type": null
    },
    "status": "active",
    "contact": {
-    "name": "Андрей",
+    "name": "Seller",
     "phone": true,
     "chat": true,
     "negotiation": false,
@@ -99,9 +85,9 @@
    },
    "map": {
     "zoom": 12,
-    "lat": 46.38471,
-    "lon": 30.70913,
-    "radius": 6,
+    "lat": 0.0,
+    "lon": 0.0,
+    "radius": 1,
     "show_detailed": false
    },
    "location": {
@@ -150,7 +136,7 @@
     "allowed_quantity": []
    },
    "shop": {
-    "subdomain": "staffbestprice"
+    "subdomain": "shop"
    },
    "isGpsrAvailable": false,
    "offer_type": "offer",
@@ -234,37 +220,23 @@
    "key_params": [],
    "business": true,
    "user": {
-    "id": 569284772,
-    "created": "2021-02-06T17:26:58+02:00",
-    "other_ads_enabled": true,
-    "name": "Zaluzhnyi Nazar",
-    "logo": null,
-    "logo_ad_page": null,
-    "social_network_account_type": null,
-    "photo": null,
-    "banner_mobile": "",
-    "banner_desktop": "",
-    "company_name": "",
-    "about": "",
-    "b2c_business_page": false,
-    "is_online": false,
-    "last_seen": "2026-12-13T09:31:23+02:00",
-    "seller_type": null,
-    "uuid": "fbcdad98-6d72-4737-88e0-be0f06441bb2"
+    "id": 1,
+    "name": "Seller",
+    "seller_type": null
    },
    "status": "active",
    "contact": {
-    "name": "Zaluzhnyi Nazar",
-    "phone": false,
+    "name": "Seller",
+    "phone": true,
     "chat": true,
     "negotiation": false,
-    "courier": true
+    "courier": false
    },
    "map": {
     "zoom": 12,
-    "lat": 48.5,
-    "lon": 34.62,
-    "radius": 6,
+    "lat": 0.0,
+    "lon": 0.0,
+    "radius": 1,
     "show_detailed": false
    },
    "location": {
@@ -317,7 +289,7 @@
     "allowed_quantity": []
    },
    "shop": {
-    "subdomain": null
+    "subdomain": "shop"
    },
    "isGpsrAvailable": false,
    "offer_type": "offer",
@@ -382,37 +354,23 @@
    "key_params": [],
    "business": true,
    "user": {
-    "id": 2095794967,
-    "created": "2026-08-31T22:18:33+03:00",
-    "other_ads_enabled": true,
-    "name": "Артем Воронцов LegkoPC",
-    "logo": null,
-    "logo_ad_page": null,
-    "social_network_account_type": null,
-    "photo": null,
-    "banner_mobile": "",
-    "banner_desktop": "",
-    "company_name": "",
-    "about": "",
-    "b2c_business_page": false,
-    "is_online": true,
-    "last_seen": "2026-12-15T19:38:05+02:00",
-    "seller_type": null,
-    "uuid": "9288c84c-db2e-4b25-95d3-fad267bc9d66"
+    "id": 1,
+    "name": "Seller",
+    "seller_type": null
    },
    "status": "active",
    "contact": {
-    "name": "Артем Воронцов LegkoPC",
+    "name": "Seller",
     "phone": true,
     "chat": true,
     "negotiation": false,
-    "courier": true
+    "courier": false
    },
    "map": {
-    "zoom": 11,
-    "lat": 48.49354,
-    "lon": 32.29581,
-    "radius": 2,
+    "zoom": 12,
+    "lat": 0.0,
+    "lon": 0.0,
+    "radius": 1,
     "show_detailed": false
    },
    "location": {
@@ -461,7 +419,7 @@
     "allowed_quantity": []
    },
    "shop": {
-    "subdomain": null
+    "subdomain": "shop"
    },
    "isGpsrAvailable": false,
    "offer_type": "offer",
@@ -533,37 +491,23 @@
    "key_params": [],
    "business": false,
    "user": {
-    "id": 2048404889,
-    "created": "2024-12-06T16:52:38+02:00",
-    "other_ads_enabled": true,
-    "name": "380631922509",
-    "logo": null,
-    "logo_ad_page": null,
-    "social_network_account_type": null,
-    "photo": null,
-    "banner_mobile": "",
-    "banner_desktop": "",
-    "company_name": "",
-    "about": "",
-    "b2c_business_page": false,
-    "is_online": false,
-    "last_seen": "2025-11-11T12:14:23+02:00",
-    "seller_type": null,
-    "uuid": "0b7c809f-6cea-4d0a-894e-6412f82455d6"
+    "id": 1,
+    "name": "Seller",
+    "seller_type": null
    },
    "status": "active",
    "contact": {
     "name": "Seller",
-    "phone": false,
+    "phone": true,
     "chat": true,
     "negotiation": false,
-    "courier": true
+    "courier": false
    },
    "map": {
-    "zoom": 11,
-    "lat": 50.40931,
-    "lon": 30.69263,
-    "radius": 6,
+    "zoom": 12,
+    "lat": 0.0,
+    "lon": 0.0,
+    "radius": 1,
     "show_detailed": false
    },
    "location": {
@@ -628,7 +572,7 @@
     "allowed_quantity": []
    },
    "shop": {
-    "subdomain": null
+    "subdomain": "shop"
    },
    "isGpsrAvailable": false,
    "offer_type": "offer",
@@ -704,37 +648,23 @@
    "key_params": [],
    "business": false,
    "user": {
-    "id": 1302792822,
-    "created": "2023-12-13T08:31:14+02:00",
-    "other_ads_enabled": true,
-    "name": "Artem",
-    "logo": null,
-    "logo_ad_page": null,
-    "social_network_account_type": null,
-    "photo": null,
-    "banner_mobile": "",
-    "banner_desktop": "",
-    "company_name": "",
-    "about": "",
-    "b2c_business_page": false,
-    "is_online": false,
-    "last_seen": "2026-01-26T21:36:31+02:00",
-    "seller_type": null,
-    "uuid": "f5929764-9ccd-4a2d-9f9b-29602477086a"
+    "id": 1,
+    "name": "Seller",
+    "seller_type": null
    },
    "status": "active",
    "contact": {
-    "name": "Artem",
-    "phone": false,
+    "name": "Seller",
+    "phone": true,
     "chat": true,
     "negotiation": false,
-    "courier": true
+    "courier": false
    },
    "map": {
-    "zoom": 14,
-    "lat": 50.25671,
-    "lon": 28.67075,
-    "radius": 0,
+    "zoom": 12,
+    "lat": 0.0,
+    "lon": 0.0,
+    "radius": 1,
     "show_detailed": false
    },
    "location": {
@@ -791,7 +721,7 @@
     "allowed_quantity": []
    },
    "shop": {
-    "subdomain": null
+    "subdomain": "shop"
    },
    "isGpsrAvailable": false,
    "offer_type": "offer",
@@ -867,37 +797,23 @@
    "key_params": [],
    "business": false,
    "user": {
-    "id": 909865175,
-    "created": "2022-08-30T13:19:42+03:00",
-    "other_ads_enabled": true,
-    "name": "Nazar",
-    "logo": null,
-    "logo_ad_page": null,
-    "social_network_account_type": null,
-    "photo": null,
-    "banner_mobile": "",
-    "banner_desktop": "",
-    "company_name": "",
-    "about": "",
-    "b2c_business_page": false,
-    "is_online": false,
-    "last_seen": "2026-10-11T19:27:07+03:00",
-    "seller_type": null,
-    "uuid": "03aa47f1-51b7-441c-aa6f-368ada357cf0"
+    "id": 1,
+    "name": "Seller",
+    "seller_type": null
    },
    "status": "active",
    "contact": {
-    "name": "Nazar",
-    "phone": false,
+    "name": "Seller",
+    "phone": true,
     "chat": true,
     "negotiation": false,
-    "courier": true
+    "courier": false
    },
    "map": {
     "zoom": 12,
-    "lat": 48.88727,
-    "lon": 26.85068,
-    "radius": 4,
+    "lat": 0.0,
+    "lon": 0.0,
+    "radius": 1,
     "show_detailed": false
    },
    "location": {
@@ -950,7 +866,7 @@
     "allowed_quantity": []
    },
    "shop": {
-    "subdomain": null
+    "subdomain": "shop"
    },
    "isGpsrAvailable": false,
    "offer_type": "offer",
@@ -1053,36 +969,22 @@
    "key_params": [],
    "business": false,
    "user": {
-    "id": 324913995,
-    "created": "2019-05-05T16:11:50+03:00",
-    "other_ads_enabled": true,
-    "name": "Соломія",
-    "logo": null,
-    "logo_ad_page": null,
-    "social_network_account_type": "facebook",
-    "photo": null,
-    "banner_mobile": "",
-    "banner_desktop": "",
-    "company_name": "",
-    "about": "",
-    "b2c_business_page": false,
-    "is_online": false,
-    "last_seen": "2026-12-15T18:11:34+02:00",
-    "seller_type": null,
-    "uuid": "add09d46-6d2e-4a9a-bd07-fd2ac75b6ee7"
+    "id": 1,
+    "name": "Seller",
+    "seller_type": null
    },
    "status": "active",
    "contact": {
-    "name": "Соломія",
-    "phone": false,
+    "name": "Seller",
+    "phone": true,
     "chat": true,
     "negotiation": false,
-    "courier": true
+    "courier": false
    },
    "map": {
     "zoom": 12,
-    "lat": 49.83871,
-    "lon": 23.8746,
+    "lat": 0.0,
+    "lon": 0.0,
     "radius": 1,
     "show_detailed": false
    },
@@ -1128,7 +1030,7 @@
     "allowed_quantity": []
    },
    "shop": {
-    "subdomain": null
+    "subdomain": "shop"
    },
    "isGpsrAvailable": false,
    "offer_type": "offer",
@@ -1249,36 +1151,22 @@
    "key_params": [],
    "business": false,
    "user": {
-    "id": 1041241126,
-    "created": "2023-03-21T19:14:16+02:00",
-    "other_ads_enabled": true,
-    "name": "sssvsnow",
-    "logo": null,
-    "logo_ad_page": null,
-    "social_network_account_type": null,
-    "photo": null,
-    "banner_mobile": "",
-    "banner_desktop": "",
-    "company_name": "",
-    "about": "",
-    "b2c_business_page": false,
-    "is_online": false,
-    "last_seen": "2026-11-28T02:17:16+02:00",
-    "seller_type": null,
-    "uuid": "d4d8084d-1525-4e96-878b-b1fe4b4cb6bb"
+    "id": 1,
+    "name": "Seller",
+    "seller_type": null
    },
    "status": "active",
    "contact": {
-    "name": "sssvsnow",
-    "phone": false,
+    "name": "Seller",
+    "phone": true,
     "chat": true,
     "negotiation": false,
     "courier": false
    },
    "map": {
     "zoom": 12,
-    "lat": 51.42071,
-    "lon": 26.14001,
+    "lat": 0.0,
+    "lon": 0.0,
     "radius": 1,
     "show_detailed": false
    },
@@ -1324,7 +1212,7 @@
     "allowed_quantity": []
    },
    "shop": {
-    "subdomain": null
+    "subdomain": "shop"
    },
    "isGpsrAvailable": false,
    "offer_type": "offer",
@@ -1341,7 +1229,6 @@
    1,
    2
   ],
-  "search_id": "808406B663BCEEBD4111A5E0673661AB",
   "source": {
    "promoted": [
     0,
@@ -1355,17 +1242,6 @@
     6,
     7
    ]
-  }
- },
- "links": {
-  "self": {
-   "href": "https://www.olx.ua/api/v1/offers?category_id=38&query=%D0%BD%D0%BE%D1%83%D1%82%D0%B1%D1%83%D0%BA&currency=UAH&offset=0"
-  },
-  "next": {
-   "href": "https://www.olx.ua/api/v1/offers?category_id=38&query=%D0%BD%D0%BE%D1%83%D1%82%D0%B1%D1%83%D0%BA&currency=UAH&offset=40"
-  },
-  "first": {
-   "href": "https://www.olx.ua/api/v1/offers?category_id=38&query=%D0%BD%D0%BE%D1%83%D1%82%D0%B1%D1%83%D0%BA&currency=UAH&offset=0"
   }
  }
 }
