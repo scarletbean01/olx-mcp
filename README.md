@@ -8,12 +8,82 @@ The server uses OLX’s internal REST API (`GET /api/v1/offers`). No login is re
 
 ## Install
 
+Download a binary from [GitHub Releases](https://github.com/scarletbean01/olx-mcp/releases) or build it from source:
+
 ```sh
 devenv shell -- build          # creates bin/olx-mcp
-claude mcp add --scope user olx -- /absolute/path/to/bin/olx-mcp
 ```
 
-The server speaks MCP over stdio. You can use it with any MCP client that supports stdio.
+The server speaks MCP over stdio. In the examples below, replace `/absolute/path/to/bin/olx-mcp` with the full path to your binary (`olx-mcp.exe` on Windows).
+
+### Claude Code
+
+```sh
+claude mcp add --scope user olx -- "/absolute/path/to/bin/olx-mcp"
+```
+
+### Pi
+
+Use [Pi’s built-in MCP support](https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/mcp.md):
+
+```sh
+pi mcp add olx --exposure direct -- "/absolute/path/to/bin/olx-mcp"
+pi mcp list
+```
+
+This adds the server for your user account and exposes its tools directly. If Pi is already open, run `/reload`, then `/mcp` to check the connection.
+
+### OpenCode
+
+In [OpenCode v2](https://opencode.ai/docs/mcp-servers/), run:
+
+```sh
+opencode mcp add olx --global -- "/absolute/path/to/bin/olx-mcp"
+opencode mcp list
+```
+
+For [OpenCode v1](https://opencode.ai/v1/docs/mcp-servers/), add `olx` directly under `mcp` in your project’s `opencode.json` or in `~/.config/opencode/opencode.json` for all projects:
+
+```json
+{
+  "mcp": {
+    "olx": {
+      "type": "local",
+      "command": ["/absolute/path/to/bin/olx-mcp"]
+    }
+  }
+}
+```
+
+### Oh My Pi (OMP)
+
+Add `olx` under `mcpServers` in `~/.omp/agent/mcp.json` (user) or `.omp/mcp.json` (project). If you use a named profile, see [OMP’s config paths](https://github.com/can1357/oh-my-pi/blob/main/docs/mcp-config.md#profiles).
+
+```json
+{
+  "mcpServers": {
+    "olx": {
+      "type": "stdio",
+      "command": "/absolute/path/to/bin/olx-mcp"
+    }
+  }
+}
+```
+
+In OMP, run `/mcp reload` to load the change and `/mcp test olx` to check the connection.
+
+### Hermes Agent
+
+Use the [Hermes MCP CLI](https://hermes-agent.nousresearch.com/docs/user-guide/features/mcp#adding-a-server-from-the-command-line):
+
+```sh
+hermes mcp add olx --command "/absolute/path/to/bin/olx-mcp"
+hermes mcp test olx
+```
+
+Keep the tools you want when prompted. Start a new Hermes session or run `/reload mcp` in your current session.
+
+To try any of these setups without contacting OLX, ask your agent to run `olx_categories` with `refresh=false`.
 
 ## Tools
 
