@@ -1,0 +1,82 @@
+[
+ {
+  "id": 36,
+  "name": "Дитячий світ",
+  "slug": "detskiy-mir"
+ },
+ {
+  "id": 1,
+  "name": "Нерухомість",
+  "slug": "nedvizhimost"
+ },
+ {
+  "id": 1532,
+  "name": "Авто",
+  "slug": "transport"
+ },
+ {
+  "id": 3,
+  "name": "Запчастини",
+  "slug": "zapchasti-dlya-transporta"
+ },
+ {
+  "id": 6,
+  "name": "Робота",
+  "slug": "rabota"
+ },
+ {
+  "id": 35,
+  "name": "Тварини",
+  "slug": "zhivotnye"
+ },
+ {
+  "id": 899,
+  "name": "Дім і сад",
+  "slug": "dom-i-sad"
+ },
+ {
+  "id": 37,
+  "name": "Електроніка",
+  "slug": "elektronika"
+ },
+ {
+  "id": 7,
+  "name": "Бізнес та послуги",
+  "slug": "uslugi"
+ },
+ {
+  "id": 3709,
+  "name": "Житло подобово",
+  "slug": "zhytlo-podobovo"
+ },
+ {
+  "id": 3428,
+  "name": "Оренда та прокат",
+  "slug": "arenda-prokat"
+ },
+ {
+  "id": 891,
+  "name": "Мода і стиль",
+  "slug": "moda-i-stil"
+ },
+ {
+  "id": 903,
+  "name": "Хобі, відпочинок і спорт",
+  "slug": "hobbi-otdyh-i-sport"
+ },
+ {
+  "id": 1151,
+  "name": "Віддам безкоштовно",
+  "slug": "otdam-darom"
+ },
+ {
+  "id": 1153,
+  "name": "Обмін",
+  "slug": "obmen-barter"
+ },
+ {
+  "id": 3901,
+  "name": "До речі, відомі речі",
+  "slug": "vidomi-rechi"
+ }
+]

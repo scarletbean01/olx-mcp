@@ -1,0 +1,1371 @@
+{
+ "data": [
+  {
+   "id": 936550567,
+   "url": "https://www.olx.ua/d/uk/obyavlenie/pny-geforce-rtx-5070-ti-16gb-overclocked-triple-fan-vcg5070t16tfxpb1-o-nov-zapakovan-ID11nFAj.html",
+   "title": "PNY GeForce RTX 5070 Ti 16GB Overclocked Triple Fan (VCG5070T16TFXPB1-O) Нові. Запаковані !",
+   "last_refresh_time": "2026-12-15T12:46:18+02:00",
+   "created_time": "2026-10-01T18:38:48+03:00",
+   "valid_to_time": "2026-12-31T22:01:50+02:00",
+   "pushup_time": "2026-12-15T12:46:18+02:00",
+   "omnibus_pushup_time": "2026-12-15T12:46:18+02:00",
+   "description": "PNY GeForce RTX 5070 Ti 16GB Overclocked Triple Fan (VCG5070T16TFXPB1-O)<br />\n<br />\nВідеокартаNVIDIA GeForce RTX 5070 TiGDDR716 ГБШина: 256 бітPCI Express 5.0<br />\n<br />\nНові. Запаковані<br />\n<br />\nЦіна 1700$ при сплаті за готівку (грн,$,євро)<br />\nНа ФОП (+1.5%)<br />\n<br />\nНаявність<br />\nМиколаїв, Одеса",
+   "promotion": {
+    "highlighted": true,
+    "urgent": false,
+    "top_ad": true,
+    "options": [
+     "bundle_optimum"
+    ],
+    "b2c_ad_page": false,
+    "premium_ad_page": false
+   },
+   "params": [
+    {
+     "key": "price",
+     "name": "Ціна за 1 шт.",
+     "type": "price",
+     "value": {
+      "value": 77500,
+      "type": "price",
+      "arranged": false,
+      "budget": false,
+      "currency": "UAH",
+      "negotiable": false,
+      "converted_value": null,
+      "previous_value": null,
+      "converted_previous_value": null,
+      "converted_currency": null,
+      "label": "77 500 грн.",
+      "previous_label": null
+     }
+    },
+    {
+     "key": "subcategory",
+     "name": "Типи комплектуючих",
+     "type": "select",
+     "value": {
+      "key": "videokarty",
+      "label": "Відеокарти"
+     }
+    },
+    {
+     "key": "state",
+     "name": "Стан",
+     "type": "select",
+     "value": {
+      "key": "new",
+      "label": "Нове"
+     }
+    },
+    {
+     "key": "for_gaming",
+     "name": "Підходить до ігрових ноутбуків або ПК",
+     "type": "checkbox",
+     "value": {
+      "key": "1",
+      "label": "Підходить до ігрових ноутбуків або ПК"
+     }
+    }
+   ],
+   "key_params": [],
+   "business": true,
+   "user": {
+    "id": 31695493,
+    "created": "2015-03-26T16:25:00+02:00",
+    "other_ads_enabled": true,
+    "name": "Андрей",
+    "logo": null,
+    "logo_ad_page": null,
+    "social_network_account_type": null,
+    "photo": null,
+    "banner_mobile": "",
+    "banner_desktop": "",
+    "company_name": "staffbestprice",
+    "about": "Продаж техники Apple (iPhone, iPad, MacBook). Одеса та Миколаїв\r\n\r\nНові ноутбуки Asus, Acer, HP, Lenovo, Dell. etc.\r\nНові квадрокоптери DJI.\r\n\r\nМожливий опт. Пишіть, дамо прайси.\r\nТакож купимо ваш товар! Майже будь-яка електроніка.",
+    "b2c_business_page": false,
+    "is_online": false,
+    "last_seen": "2026-12-15T12:54:47+02:00",
+    "seller_type": null,
+    "uuid": "40c68431-2c4a-47fc-ae35-85e88af01e19"
+   },
+   "status": "active",
+   "contact": {
+    "name": "Андрей",
+    "phone": true,
+    "chat": true,
+    "negotiation": false,
+    "courier": false
+   },
+   "map": {
+    "zoom": 12,
+    "lat": 46.38471,
+    "lon": 30.70913,
+    "radius": 6,
+    "show_detailed": false
+   },
+   "location": {
+    "city": {
+     "id": 62,
+     "name": "Одеса",
+     "normalized_name": "odessa"
+    },
+    "district": {
+     "id": 85,
+     "name": "Київський"
+    },
+    "region": {
+     "id": 9,
+     "name": "Одеська область",
+     "normalized_name": "od"
+    }
+   },
+   "photos": [
+    {
+     "id": 5432735482,
+     "filename": "3y20g4ix247m1-UA",
+     "rotation": 0,
+     "width": 1000,
+     "height": 750,
+     "link": "https://ireland.apollo.olxcdn.com:443/v1/files/3y20g4ix247m1-UA/image;s={width}x{height}"
+    }
+   ],
+   "partner": null,
+   "category": {
+    "id": 458,
+    "type": "electronics"
+   },
+   "delivery": {
+    "rock": {
+     "offer_id": null,
+     "active": false,
+     "mode": null
+    }
+   },
+   "safedeal": {
+    "weight": 5,
+    "weight_grams": 5000,
+    "status": "unactive",
+    "safedeal_blocked": false,
+    "allowed_quantity": []
+   },
+   "shop": {
+    "subdomain": "staffbestprice"
+   },
+   "isGpsrAvailable": false,
+   "offer_type": "offer",
+   "protect_phone": false,
+   "promotions_applied": {
+    "bundle_optimum": [
+     "topad7",
+     "pushup_automatic"
+    ]
+   },
+   "ad_activation_source": "single_ad"
+  },
+  {
+   "id": 942313024,
+   "url": "https://www.olx.ua/d/uk/obyavlenie/blok-pitaniya-be-quiet-pure-power-12-m-850w-ID11LQFa.html",
+   "title": "Блок питания -  be quiet! PURE POWER 12 M 850W",
+   "last_refresh_time": "2026-12-12T20:23:05+02:00",
+   "created_time": "2026-11-28T16:15:05+02:00",
+   "valid_to_time": "2026-12-28T16:19:25+02:00",
+   "pushup_time": "2026-12-12T20:23:05+02:00",
+   "omnibus_pushup_time": "2026-12-12T20:23:05+02:00",
+   "description": "Блоку питания 8 месяцев, как новый, пломба, без проблем, нюансов и негатива<br />\n<br />\nКомплектация полная, оригинальные кабели, коробка<br />\n<br />\nТорга нет",
+   "promotion": {
+    "highlighted": true,
+    "urgent": false,
+    "top_ad": true,
+    "options": [
+     "bundle_premium"
+    ],
+    "b2c_ad_page": false,
+    "premium_ad_page": false
+   },
+   "params": [
+    {
+     "key": "price",
+     "name": "Ціна за 1 шт.",
+     "type": "price",
+     "value": {
+      "value": 3500,
+      "type": "price",
+      "arranged": false,
+      "budget": false,
+      "currency": "UAH",
+      "negotiable": false,
+      "converted_value": null,
+      "previous_value": 3700,
+      "converted_previous_value": null,
+      "converted_currency": null,
+      "label": "3 500 грн.",
+      "previous_label": "3 700 грн."
+     }
+    },
+    {
+     "key": "subcategory",
+     "name": "Типи комплектуючих",
+     "type": "select",
+     "value": {
+      "key": "bloki-pitaniya",
+      "label": "Блоки живлення"
+     }
+    },
+    {
+     "key": "state",
+     "name": "Стан",
+     "type": "select",
+     "value": {
+      "key": "used",
+      "label": "Вживане"
+     }
+    },
+    {
+     "key": "for_gaming",
+     "name": "Підходить до ігрових ноутбуків або ПК",
+     "type": "checkbox",
+     "value": {
+      "key": "1",
+      "label": "Підходить до ігрових ноутбуків або ПК"
+     }
+    }
+   ],
+   "key_params": [],
+   "business": true,
+   "user": {
+    "id": 569284772,
+    "created": "2021-02-06T17:26:58+02:00",
+    "other_ads_enabled": true,
+    "name": "Zaluzhnyi Nazar",
+    "logo": null,
+    "logo_ad_page": null,
+    "social_network_account_type": null,
+    "photo": null,
+    "banner_mobile": "",
+    "banner_desktop": "",
+    "company_name": "",
+    "about": "",
+    "b2c_business_page": false,
+    "is_online": false,
+    "last_seen": "2026-12-13T09:31:23+02:00",
+    "seller_type": null,
+    "uuid": "fbcdad98-6d72-4737-88e0-be0f06441bb2"
+   },
+   "status": "active",
+   "contact": {
+    "name": "Zaluzhnyi Nazar",
+    "phone": false,
+    "chat": true,
+    "negotiation": false,
+    "courier": true
+   },
+   "map": {
+    "zoom": 12,
+    "lat": 48.5,
+    "lon": 34.62,
+    "radius": 6,
+    "show_detailed": false
+   },
+   "location": {
+    "city": {
+     "id": 1,
+     "name": "Кам’янське",
+     "normalized_name": "kamenskoe"
+    },
+    "region": {
+     "id": 21,
+     "name": "Дніпропетровська область",
+     "normalized_name": "dnp"
+    }
+   },
+   "photos": [
+    {
+     "id": 5431585787,
+     "filename": "4s99xm94g0p42-UA",
+     "rotation": 0,
+     "width": 2000,
+     "height": 1835,
+     "link": "https://ireland.apollo.olxcdn.com:443/v1/files/4s99xm94g0p42-UA/image;s={width}x{height}"
+    },
+    {
+     "id": 5431585788,
+     "filename": "c0sbpe9kdt2o-UA",
+     "rotation": 0,
+     "width": 2000,
+     "height": 2186,
+     "link": "https://ireland.apollo.olxcdn.com:443/v1/files/c0sbpe9kdt2o-UA/image;s={width}x{height}"
+    }
+   ],
+   "partner": null,
+   "category": {
+    "id": 458,
+    "type": "electronics"
+   },
+   "delivery": {
+    "rock": {
+     "offer_id": null,
+     "active": false,
+     "mode": null
+    }
+   },
+   "safedeal": {
+    "weight": 5,
+    "weight_grams": 5000,
+    "status": "active",
+    "safedeal_blocked": false,
+    "allowed_quantity": []
+   },
+   "shop": {
+    "subdomain": null
+   },
+   "isGpsrAvailable": false,
+   "offer_type": "offer",
+   "protect_phone": true,
+   "promotions_applied": {
+    "bundle_premium": [
+     "topad30"
+    ]
+   },
+   "ad_activation_source": "single_ad"
+  },
+  {
+   "id": 936793180,
+   "url": "https://www.olx.ua/d/uk/obyavlenie/ltsenzya-vndovs-11-pro-elektronniy-klyuch-windows-11-pro-key-aktivatsya-dlya-pk-noutbuka-vindovs-11-professional-key-z-garantyu-vindovs-11-pro-ID11oGHq.html",
+   "title": "Ліцензія Віндовс 11 Про Електронний ключ Windows 11 Pro Key  — активація для ПК ноутбука, Виндовс 11 Professional Key з гарантією Виндовс 11 Про",
+   "last_refresh_time": "2026-12-14T09:42:13+02:00",
+   "created_time": "2026-10-04T13:47:29+03:00",
+   "valid_to_time": "2027-01-03T08:15:00+02:00",
+   "pushup_time": "2026-12-14T09:42:13+02:00",
+   "omnibus_pushup_time": "2026-12-14T09:42:13+02:00",
+   "description": "<strong>КЛЮЧ WINDOWS 11 PRO</strong><br />\nКлюч для активації Windows 11 Professional<br />\n<br />\nСтандартний формат ключа:<br />\n<strong>XXXXX-XXXXX-XXXXX-XXXXX-XXXXX</strong><br />\n<br />\nTELEGRAM ДЛЯ ЗАМОВЛЕННЯ<br />\n<strong>t.me/LegkoPCua</strong><br />\n<br />\nПісля оплати надсилаю ключ електронним повідомленням. <br />\nЧекати посилку або доставку не потрібно — можна одразу перейти до активації Windows.<br />\n<br />\n<strong>ЩО ВИ ОТРИМУЄТЕ:</strong><br />\n• електронний ключ Windows 11 Pro;<br />\n• консультацію перед покупкою;<br />\n• гарантію на активацію.<br />\n<br />\n<strong>ЯК ВІДБУВАЄТЬСЯ ПОКУПКА:</strong><br />\n<br />\n1. Пишете мені в OLX або Telegram.<br />\n2. Надсилаєте фотографію розділу активації.<br />\n3. Я перевіряю встановлену редакцію Windows.<br />\n4. Після оплати отримуєте ключ та інструкцію.<br />\n5. Вводите ключ і перевіряєте результат активації.<br />\n<br />\n<strong>ДЕ ПОДИВИТИСЯ РЕДАКЦІЮ WINDOWS:</strong><br />\n<br />\nПараметри → Система → Активація<br />\n<br />\nПеред замовленням рекомендую надіслати фотографію цього розділу. <br />\nЦе допоможе переконатися, що на комп’ютері встановлена саме Windows 11 Pro.<br />\n<br />\n<strong>ВАЖЛИВА ІНФОРМАЦІЯ:</strong><br />\n<br />\n• основний товар оголошення — ключ Windows 11 Pro;<br />\n• ключ призначений для активації одного комп’ютера;<br />\n• фізична доставка не потрібна;<br />\n• перед оплатою обов’язково уточнюйте наявність;<br />\n• залишаюся на зв’язку після покупки.<br />\n<br />\n<strong>ТАКОЖ Є КЛЮЧІ ДЛЯ:</strong><br />\n<br />\n• Windows 11 Home;<br />\n<br />\n• Windows 10 Pro;<br />\n<br />\n• Windows 10 Home;<br />\n<br />\n• Microsoft Office 2019;<br />\n<br />\n• Microsoft Office 2021;<br />\n<br />\n• Microsoft Office 2024.<br />\n<br />\n<strong>ОПЛАТА:</strong><br />\n• на банківську картку;<br />\n• на рахунок ФОП — IBAN;<br />\n• для організацій можу підготувати рахунок.<br />\n<br />\n<strong>ГАРАНТІЯ НА АКТИВАЦІЮ</strong><br />\n<br />\nЯкщо під час введення ключа виникне помилка, допоможу визначити причину та перевірити редакцію системи. <br />\nПокупця після отримання ключа не залишаю без підтримки.<br />\n<br />\n<strong>НАПИШІТЬ ПЕРЕД ОПЛАТОЮ — ПЕРЕВІРИМО ВАШУ WINDOWS І ПІДБЕРЕМО ПОТРІБНИЙ ВАРІАНТ.</strong><br />\n<br />\n<strong>TELEGRAM:</strong><br />\n<strong>t.me/LegkoPCua</strong><br />\n<br />\nMAK, Windows 11 MAK key, Windows MAK key, MAK Windows 11 Pro, MAK key Windows, MAK license Windows, MAK ліцензія Windows, MAK ключ Windows, МАК ключ Windows, МАК ліцензія Windows, ключ Віндовс MAK, ключ Віндовс МАК, ключ Виндовс MAK, ключ Виндовс МАК, Windows 10 Pro MAK, Windows 10 MAK key, OEM Retail MAK Windows, Windows OEM Retail MAK key, OEM або Retail Windows, OEM или Retail Windows, Windows 11 Pro HAV-00195, Microsoft Windows 11 Pro HAV-00195, Windows HAV-00195, HAV-00195 Windows 11, HAV-00195 Windows 11 Pro, Windows 11 Pro HAV 00195, HAV 00195, Windows 11 Pro FQC-10557, Microsoft Windows 11 Pro FQC-10557, Windows FQC-10557, FQC-10557 Windows 11, FQC-10557 Windows 11 Pro, Windows 11 Pro FQC 10557, FQC 10557, Windows 11 Pro HAV-00162, Microsoft Windows 11 Pro HAV-00162, Windows HAV-00162, HAV-00162 Windows 11, HAV-00162 Windows 11 Pro, Windows 11 Pro HAV 00162, HAV 00162, Windows 11 Pro FQC-10572, Microsoft Windows 11 Pro FQC-10572, Windows FQC-10572, FQC-10572 Windows 11 Pro, FQC 10572, Windows 11 BOX, Windows 11 Pro BOX, Windows 11 USB, Windows 11 Pro USB, Windows 11 DVD, Windows 11 COA, Windows 11 Sticker, фізичний ключ Windows, фізична ліцензія Windows, коробка Windows 11, флешка Windows 11, диск Windows 11, наліпка Windows 11, стікер Windows 11, наклейка Windows 11, физический ключ Windows, коробка Виндовс 11, флешка Виндовс 11, диск Виндовс 11 Windows 11 Pro, Microsoft Windows 11 Pro, Windows 11 Professional, Windows 11 Pro key, Windows 11 product key, Windows 11 activation key, Windows 11 license key, Windows 11 digital key, Windows 11 electronic key, Windows 11 Pro activation, Windows 11 Pro license, Windows 11 Pro product key, Windows Professional key, buy Windows 11 Pro key, Windows 11 key 25 characters, Windows key 25 symbols, Windows key 25 digits and letters, Windows 11 for PC, Windows 11 for laptop, Windows 11 Ukrainian, Windows 11 English, Windows 11 Polish, Windows 11 64 bit, Windows 11 64-bit, Windows 11 x64, Windows 11 online activation, Windows activation help, ключ Windows 11, ключ Windows 11 Pro, ключ активації Windows 11, електронний ключ Windows, цифровий ключ Windows, ліцензія Windows 11 Pro, ліцензійний ключ Windows 11, активація Windows 11, активувати Windows 11, купити ключ Windows 11, купити Windows 11 Pro, Windows 11 для комп’ютера, Windows 11 для ноутбука, ключ для комп’ютера, ключ для ноутбука, ключ 25 символів, ключ 25 цифр та букв, ліцензія для ПК, ліцензія для ноутбука, Віндовс 11, Віндовс 11 Про, ключ Віндовс 11, ключ Віндовс 11 Про, ліцензія Віндовс 11, активація Віндовс 11, активувати Віндовс 11, купити Віндовс 11 Про, Віндовс для комп’ютера, Віндовс для ноутбука, Виндовс 11, Виндовс 11 Про, ключ Виндовс 11, ключ Виндовс 11 Про, лицензия Windows 11, лицензия Виндовс 11, активация Windows 11, активация Виндовс 11, активировать Windows 11, купить ключ Windows 11, купить Виндовс 11 Про, электронный ключ Windows, цифровой ключ Windows, лицензионный ключ Windows, ключ для компьютера, ключ для ноутбука, Windows11, Windows 11Pro, Windows11Pro, Win 11, Win11, Win 11 Pro, Win11 Pro, Віндовс11, Віндовс11 Про, Виндовс11, Виндовс11 Про, Windows 11 Home, ключ Windows 11 Home, ліцензія Windows 11 Home, Windows 10 Pro, Windows 10 Professional, Windows 10 Pro key, ключ Windows 10 Pro, ключ Віндовс 10 Про, ключ Виндовс 10 Про, Windows 11 Pro OEM, Windows 11 OEM key, Windows OEM key, OEM Windows 11 Pro, OEM key Windows, OEM license Windows, OEM ліцензія Windows, OEM ключ Windows, ОЕМ ключ Windows, ОЕМ ліцензія Windows, ключ Віндовс OEM, ключ Віндовс ОЕМ, ключ Виндовс OEM, ключ Виндовс ОЕМ, Windows 10 Pro OEM, Windows 10 OEM key, Windows 11 Pro Retail, Windows 11 Retail key, Windows Retail key, Retail Windows 11 Pro, Retail key Windows, Retail license Windows, Retail ліцензія Windows, Retail ключ Windows, Ретейл ключ Windows, Рітейл ключ Windows, Ретейл ліцензія Windows, Рітейл ліцензія Windows, ключ Віндовс Retail, ключ Віндовс Ретейл, ключ Виндовс Retail, ключ Виндовс Ретейл, Windows 10 Pro Retail, Windows 10 Retail key, Windows 11 Pro",
+   "promotion": {
+    "highlighted": true,
+    "urgent": false,
+    "top_ad": true,
+    "options": [
+     "bundle_premium"
+    ],
+    "b2c_ad_page": false,
+    "premium_ad_page": false
+   },
+   "params": [
+    {
+     "key": "price",
+     "name": "Ціна за 1 шт.",
+     "type": "price",
+     "value": {
+      "value": 100,
+      "type": "price",
+      "arranged": false,
+      "budget": false,
+      "currency": "UAH",
+      "negotiable": false,
+      "converted_value": null,
+      "previous_value": null,
+      "converted_previous_value": null,
+      "converted_currency": null,
+      "label": "100 грн.",
+      "previous_label": null
+     }
+    },
+    {
+     "key": "state",
+     "name": "Стан",
+     "type": "select",
+     "value": {
+      "key": "new",
+      "label": "Нове"
+     }
+    }
+   ],
+   "key_params": [],
+   "business": true,
+   "user": {
+    "id": 2095794967,
+    "created": "2026-08-31T22:18:33+03:00",
+    "other_ads_enabled": true,
+    "name": "Артем Воронцов LegkoPC",
+    "logo": null,
+    "logo_ad_page": null,
+    "social_network_account_type": null,
+    "photo": null,
+    "banner_mobile": "",
+    "banner_desktop": "",
+    "company_name": "",
+    "about": "",
+    "b2c_business_page": false,
+    "is_online": true,
+    "last_seen": "2026-12-15T19:38:05+02:00",
+    "seller_type": null,
+    "uuid": "9288c84c-db2e-4b25-95d3-fad267bc9d66"
+   },
+   "status": "active",
+   "contact": {
+    "name": "Артем Воронцов LegkoPC",
+    "phone": true,
+    "chat": true,
+    "negotiation": false,
+    "courier": true
+   },
+   "map": {
+    "zoom": 11,
+    "lat": 48.49354,
+    "lon": 32.29581,
+    "radius": 2,
+    "show_detailed": false
+   },
+   "location": {
+    "city": {
+     "id": 69,
+     "name": "Кропивницький",
+     "normalized_name": "kropivnitskiy"
+    },
+    "district": {
+     "id": 109,
+     "name": "Подільський"
+    },
+    "region": {
+     "id": 7,
+     "name": "Кіровоградська область",
+     "normalized_name": "kir"
+    }
+   },
+   "photos": [
+    {
+     "id": 5180124574,
+     "filename": "00u0luwc27en2-UA",
+     "rotation": 0,
+     "width": 1254,
+     "height": 1254,
+     "link": "https://ireland.apollo.olxcdn.com:443/v1/files/00u0luwc27en2-UA/image;s={width}x{height}"
+    }
+   ],
+   "partner": null,
+   "category": {
+    "id": 84,
+    "type": "electronics"
+   },
+   "delivery": {
+    "rock": {
+     "offer_id": null,
+     "active": false,
+     "mode": null
+    }
+   },
+   "safedeal": {
+    "weight": 1,
+    "weight_grams": 1000,
+    "status": "active",
+    "safedeal_blocked": false,
+    "allowed_quantity": []
+   },
+   "shop": {
+    "subdomain": null
+   },
+   "isGpsrAvailable": false,
+   "offer_type": "offer",
+   "protect_phone": false,
+   "promotions_applied": {
+    "bundle_premium": [
+     "homepage7",
+     "topad30"
+    ]
+   },
+   "ad_activation_source": "ads_package"
+  },
+  {
+   "id": 912574832,
+   "url": "https://www.olx.ua/d/uk/obyavlenie/operativna-pamyat-noutbuk-samsung-8-gb-IDZL4oU.html",
+   "title": "Оперативна пам'ять (ноутбук) Samsung 8 ГБ",
+   "last_refresh_time": "2026-11-20T23:02:29+02:00",
+   "created_time": "2026-01-24T23:16:01+02:00",
+   "valid_to_time": "2026-12-20T23:16:01+02:00",
+   "pushup_time": null,
+   "description": "Комплект оперативної пам'яті Samsung 8 ГБ для ноутбука.<br />\n<br />\nТехнічні характеристики:<br />\n• Модель: M471A1G44AB0-CWE<br />\n• Тип: SO-DIMM DDR4<br />\n• Частота: 3200 МГц (сумісна з 2933/2666 МГц)<br />\n• Таймінги: CL22<br />\n• Напруга: 1.2V<br />\n<br />\nСтан: хороший, повністю робоча. Пам'ять використовувалась у заводській комплектації ноутбука, працювала стабільно без розгону. Продається у зв'язку з апгрейдом до 32 ГБ.<br />\n<br />\nЗалишилася 1 планка - 1199 грн<br />\n<br />\nОлх доставка +20 грн до вартості",
+   "promotion": {
+    "highlighted": false,
+    "urgent": false,
+    "top_ad": false,
+    "options": [],
+    "b2c_ad_page": false,
+    "premium_ad_page": false
+   },
+   "params": [
+    {
+     "key": "price",
+     "name": "Ціна за 1 шт.",
+     "type": "price",
+     "value": {
+      "value": 1120,
+      "type": "price",
+      "arranged": false,
+      "budget": false,
+      "currency": "UAH",
+      "negotiable": false,
+      "converted_value": null,
+      "previous_value": null,
+      "converted_previous_value": null,
+      "converted_currency": null,
+      "label": "1 120 грн.",
+      "previous_label": null
+     }
+    },
+    {
+     "key": "subcategory",
+     "name": "Типи комплектуючих",
+     "type": "select",
+     "value": {
+      "key": "moduli-pamyati",
+      "label": "Модулі пам'яті"
+     }
+    },
+    {
+     "key": "state",
+     "name": "Стан",
+     "type": "select",
+     "value": {
+      "key": "used",
+      "label": "Вживане"
+     }
+    }
+   ],
+   "key_params": [],
+   "business": false,
+   "user": {
+    "id": 2048404889,
+    "created": "2024-12-06T16:52:38+02:00",
+    "other_ads_enabled": true,
+    "name": "380631922509",
+    "logo": null,
+    "logo_ad_page": null,
+    "social_network_account_type": null,
+    "photo": null,
+    "banner_mobile": "",
+    "banner_desktop": "",
+    "company_name": "",
+    "about": "",
+    "b2c_business_page": false,
+    "is_online": false,
+    "last_seen": "2025-11-11T12:14:23+02:00",
+    "seller_type": null,
+    "uuid": "0b7c809f-6cea-4d0a-894e-6412f82455d6"
+   },
+   "status": "active",
+   "contact": {
+    "name": "Seller",
+    "phone": false,
+    "chat": true,
+    "negotiation": false,
+    "courier": true
+   },
+   "map": {
+    "zoom": 11,
+    "lat": 50.40931,
+    "lon": 30.69263,
+    "radius": 6,
+    "show_detailed": false
+   },
+   "location": {
+    "city": {
+     "id": 268,
+     "name": "Київ",
+     "normalized_name": "kiev"
+    },
+    "district": {
+     "id": 3,
+     "name": "Дарницький"
+    },
+    "region": {
+     "id": 25,
+     "name": "Київська область",
+     "normalized_name": "ko"
+    }
+   },
+   "photos": [
+    {
+     "id": 4354448645,
+     "filename": "j1ovfypwhcu13-UA",
+     "rotation": 0,
+     "width": 504,
+     "height": 1120,
+     "link": "https://ireland.apollo.olxcdn.com:443/v1/files/j1ovfypwhcu13-UA/image;s={width}x{height}"
+    },
+    {
+     "id": 4354448646,
+     "filename": "mi8pmt4kx2cj-UA",
+     "rotation": 0,
+     "width": 1120,
+     "height": 504,
+     "link": "https://ireland.apollo.olxcdn.com:443/v1/files/mi8pmt4kx2cj-UA/image;s={width}x{height}"
+    },
+    {
+     "id": 4354448647,
+     "filename": "f0t1vi819w8y1-UA",
+     "rotation": 0,
+     "width": 1120,
+     "height": 504,
+     "link": "https://ireland.apollo.olxcdn.com:443/v1/files/f0t1vi819w8y1-UA/image;s={width}x{height}"
+    }
+   ],
+   "partner": null,
+   "category": {
+    "id": 458,
+    "type": "electronics"
+   },
+   "delivery": {
+    "rock": {
+     "offer_id": null,
+     "active": false,
+     "mode": null
+    }
+   },
+   "safedeal": {
+    "weight": 10,
+    "weight_grams": 10000,
+    "status": "active",
+    "safedeal_blocked": false,
+    "allowed_quantity": []
+   },
+   "shop": {
+    "subdomain": null
+   },
+   "isGpsrAvailable": false,
+   "offer_type": "offer",
+   "protect_phone": true,
+   "promotions_applied": [],
+   "ad_activation_source": "limit_default"
+  },
+  {
+   "id": 863110753,
+   "url": "https://www.olx.ua/d/uk/obyavlenie/8-gb-ddr3-1600-mhz-IDVpvxb.html",
+   "title": "8 GB DDR3 1600 MHz",
+   "last_refresh_time": "2026-11-29T11:33:51+02:00",
+   "created_time": "2024-10-10T12:47:35+03:00",
+   "valid_to_time": "2026-12-29T11:47:36+02:00",
+   "pushup_time": null,
+   "description": "8 GB DDR3 1600 MHz  <br />\nВ наявності лишилась ДАТО",
+   "promotion": {
+    "highlighted": false,
+    "urgent": false,
+    "top_ad": false,
+    "options": [],
+    "b2c_ad_page": false,
+    "premium_ad_page": false
+   },
+   "params": [
+    {
+     "key": "price",
+     "name": "Ціна за 1 шт.",
+     "type": "price",
+     "value": {
+      "value": 300,
+      "type": "price",
+      "arranged": false,
+      "budget": false,
+      "currency": "UAH",
+      "negotiable": false,
+      "converted_value": null,
+      "previous_value": null,
+      "converted_previous_value": null,
+      "converted_currency": null,
+      "label": "300 грн.",
+      "previous_label": null
+     }
+    },
+    {
+     "key": "subcategory",
+     "name": "Типи комплектуючих",
+     "type": "select",
+     "value": {
+      "key": "moduli-pamyati",
+      "label": "Модулі пам'яті"
+     }
+    },
+    {
+     "key": "state",
+     "name": "Стан",
+     "type": "select",
+     "value": {
+      "key": "used",
+      "label": "Вживане"
+     }
+    },
+    {
+     "key": "for_gaming",
+     "name": "Підходить до ігрових ноутбуків або ПК",
+     "type": "checkbox",
+     "value": {
+      "key": "1",
+      "label": "Підходить до ігрових ноутбуків або ПК"
+     }
+    }
+   ],
+   "key_params": [],
+   "business": false,
+   "user": {
+    "id": 1302792822,
+    "created": "2023-12-13T08:31:14+02:00",
+    "other_ads_enabled": true,
+    "name": "Artem",
+    "logo": null,
+    "logo_ad_page": null,
+    "social_network_account_type": null,
+    "photo": null,
+    "banner_mobile": "",
+    "banner_desktop": "",
+    "company_name": "",
+    "about": "",
+    "b2c_business_page": false,
+    "is_online": false,
+    "last_seen": "2026-01-26T21:36:31+02:00",
+    "seller_type": null,
+    "uuid": "f5929764-9ccd-4a2d-9f9b-29602477086a"
+   },
+   "status": "active",
+   "contact": {
+    "name": "Artem",
+    "phone": false,
+    "chat": true,
+    "negotiation": false,
+    "courier": true
+   },
+   "map": {
+    "zoom": 14,
+    "lat": 50.25671,
+    "lon": 28.67075,
+    "radius": 0,
+    "show_detailed": false
+   },
+   "location": {
+    "city": {
+     "id": 324,
+     "name": "Житомир",
+     "normalized_name": "zhitomir"
+    },
+    "district": {
+     "id": 160,
+     "name": "Житній ринок"
+    },
+    "region": {
+     "id": 6,
+     "name": "Житомирська область",
+     "normalized_name": "zht"
+    }
+   },
+   "photos": [
+    {
+     "id": 4346474046,
+     "filename": "d2zke6ob6p793-UA",
+     "rotation": 0,
+     "width": 960,
+     "height": 1280,
+     "link": "https://ireland.apollo.olxcdn.com:443/v1/files/d2zke6ob6p793-UA/image;s={width}x{height}"
+    },
+    {
+     "id": 3917919748,
+     "filename": "usk6rk8q8591-UA",
+     "rotation": 0,
+     "width": 960,
+     "height": 1280,
+     "link": "https://ireland.apollo.olxcdn.com:443/v1/files/usk6rk8q8591-UA/image;s={width}x{height}"
+    }
+   ],
+   "partner": null,
+   "category": {
+    "id": 458,
+    "type": "electronics"
+   },
+   "delivery": {
+    "rock": {
+     "offer_id": null,
+     "active": false,
+     "mode": null
+    }
+   },
+   "safedeal": {
+    "weight": 1,
+    "weight_grams": 500,
+    "status": "active",
+    "safedeal_blocked": false,
+    "allowed_quantity": []
+   },
+   "shop": {
+    "subdomain": null
+   },
+   "isGpsrAvailable": false,
+   "offer_type": "offer",
+   "protect_phone": true,
+   "promotions_applied": [],
+   "ad_activation_source": "limit_default"
+  },
+  {
+   "id": 927910413,
+   "url": "https://www.olx.ua/d/uk/obyavlenie/operativna-pamyat-ID10NpSZ.html",
+   "title": "Оперативна память",
+   "last_refresh_time": "2026-12-15T15:37:18+02:00",
+   "created_time": "2026-07-03T12:49:25+03:00",
+   "valid_to_time": "2027-01-14T15:50:32+02:00",
+   "pushup_time": null,
+   "description": "Оперативна память 8 гб ДДР4 3200 1.6v<br />\nПовністю справна майже не використовувалась",
+   "promotion": {
+    "highlighted": false,
+    "urgent": false,
+    "top_ad": false,
+    "options": [],
+    "b2c_ad_page": false,
+    "premium_ad_page": false
+   },
+   "params": [
+    {
+     "key": "price",
+     "name": "Ціна за 1 шт.",
+     "type": "price",
+     "value": {
+      "value": 1500,
+      "type": "price",
+      "arranged": false,
+      "budget": false,
+      "currency": "UAH",
+      "negotiable": false,
+      "converted_value": null,
+      "previous_value": null,
+      "converted_previous_value": null,
+      "converted_currency": null,
+      "label": "1 500 грн.",
+      "previous_label": null
+     }
+    },
+    {
+     "key": "subcategory",
+     "name": "Типи комплектуючих",
+     "type": "select",
+     "value": {
+      "key": "moduli-pamyati",
+      "label": "Модулі пам'яті"
+     }
+    },
+    {
+     "key": "state",
+     "name": "Стан",
+     "type": "select",
+     "value": {
+      "key": "used",
+      "label": "Вживане"
+     }
+    },
+    {
+     "key": "for_gaming",
+     "name": "Підходить до ігрових ноутбуків або ПК",
+     "type": "checkbox",
+     "value": {
+      "key": "1",
+      "label": "Підходить до ігрових ноутбуків або ПК"
+     }
+    }
+   ],
+   "key_params": [],
+   "business": false,
+   "user": {
+    "id": 909865175,
+    "created": "2022-08-30T13:19:42+03:00",
+    "other_ads_enabled": true,
+    "name": "Nazar",
+    "logo": null,
+    "logo_ad_page": null,
+    "social_network_account_type": null,
+    "photo": null,
+    "banner_mobile": "",
+    "banner_desktop": "",
+    "company_name": "",
+    "about": "",
+    "b2c_business_page": false,
+    "is_online": false,
+    "last_seen": "2026-10-11T19:27:07+03:00",
+    "seller_type": null,
+    "uuid": "03aa47f1-51b7-441c-aa6f-368ada357cf0"
+   },
+   "status": "active",
+   "contact": {
+    "name": "Nazar",
+    "phone": false,
+    "chat": true,
+    "negotiation": false,
+    "courier": true
+   },
+   "map": {
+    "zoom": 12,
+    "lat": 48.88727,
+    "lon": 26.85068,
+    "radius": 4,
+    "show_detailed": false
+   },
+   "location": {
+    "city": {
+     "id": 112,
+     "name": "Дунаївці",
+     "normalized_name": "dunaevtsy"
+    },
+    "region": {
+     "id": 20,
+     "name": "Хмельницька область",
+     "normalized_name": "khm"
+    }
+   },
+   "photos": [
+    {
+     "id": 4828967648,
+     "filename": "bnugoh11mw143-UA",
+     "rotation": 0,
+     "width": 3024,
+     "height": 4032,
+     "link": "https://ireland.apollo.olxcdn.com:443/v1/files/bnugoh11mw143-UA/image;s={width}x{height}"
+    },
+    {
+     "id": 4828967649,
+     "filename": "rdk4swy1rdy21-UA",
+     "rotation": 0,
+     "width": 3024,
+     "height": 4032,
+     "link": "https://ireland.apollo.olxcdn.com:443/v1/files/rdk4swy1rdy21-UA/image;s={width}x{height}"
+    }
+   ],
+   "partner": null,
+   "category": {
+    "id": 458,
+    "type": "electronics"
+   },
+   "delivery": {
+    "rock": {
+     "offer_id": null,
+     "active": false,
+     "mode": null
+    }
+   },
+   "safedeal": {
+    "weight": 5,
+    "weight_grams": 5000,
+    "status": "active",
+    "safedeal_blocked": false,
+    "allowed_quantity": []
+   },
+   "shop": {
+    "subdomain": null
+   },
+   "isGpsrAvailable": false,
+   "offer_type": "offer",
+   "protect_phone": true,
+   "promotions_applied": [],
+   "ad_activation_source": "limit_default"
+  },
+  {
+   "id": 943962787,
+   "url": "https://www.olx.ua/d/uk/obyavlenie/bezdrotova-mn-klavatura-z-tachpadom-rii-2-4g-smart-tv-pk-noutbuk-ID11SLQf.html",
+   "title": "Бездротова міні-клавіатура з тачпадом Rii (2.4G, Smart TV / ПК / ноутбук)",
+   "last_refresh_time": "2026-12-15T16:35:59+02:00",
+   "created_time": "2026-12-15T16:31:18+02:00",
+   "valid_to_time": "2027-01-14T16:31:18+02:00",
+   "pushup_time": null,
+   "description": "Компактна бездротова клавіатуру Rii із вбудованим тачпадом. Ідеально підходить для керування Smart TV, ТВ-приставками (Android TV Box), ПК, ноутбуками, планшетами або медіацентрами прямо з дивана — замінює одночасно і клавіатуру, і комп'ютерну мишу.  <br />\n<br />\nОсновні характеристики та переваги:<br />\nФормат 2-в-1: повноцінна QWERTY-клавіатура з великим чутливим тачпадом праворуч та кнопками лівого/правого кліку (L / R)<br />\nРозкладка: англійська + кирилиця<br />\nФункціональність: окремий ряд мультимедійних гарячих клавіш (через Fn) для швидкого керування гучністю, плеєром та браузером<br />\nДизайн: ультратонкий, легкий та компактний корпус, який зручно тримати в руках або брати із собою<br />\nПідключення: бездротове 2.4 ГГц через USB-ресивер (працює за принципом Plug & Play без встановлення драйверів)  <br />\n<br />\nКомплектація:<br />\nБездротова клавіатура Rii з тачпадом<br />\nUSB-приймач (ресивер)<br />\nОригінальна коробка  <br />\nСтан: у чудовому стані, все працює без нарікань",
+   "promotion": {
+    "highlighted": false,
+    "urgent": false,
+    "top_ad": false,
+    "options": [],
+    "b2c_ad_page": false,
+    "premium_ad_page": false
+   },
+   "params": [
+    {
+     "key": "price",
+     "name": "Ціна за 1 шт.",
+     "type": "price",
+     "value": {
+      "value": 1100,
+      "type": "price",
+      "arranged": false,
+      "budget": false,
+      "currency": "UAH",
+      "negotiable": false,
+      "converted_value": null,
+      "previous_value": null,
+      "converted_previous_value": null,
+      "converted_currency": null,
+      "label": "1 100 грн.",
+      "previous_label": null
+     }
+    },
+    {
+     "key": "subcategory",
+     "name": "Підкатегорії",
+     "type": "select",
+     "value": {
+      "key": "klaviatury-myshi-manipulyatory",
+      "label": "Клавіатури / миші / маніпулятори"
+     }
+    },
+    {
+     "key": "state",
+     "name": "Стан",
+     "type": "select",
+     "value": {
+      "key": "used",
+      "label": "Вживане"
+     }
+    },
+    {
+     "key": "brand",
+     "name": "Бренд",
+     "type": "select",
+     "value": {
+      "key": "other",
+      "label": "Інше"
+     }
+    },
+    {
+     "key": "connection_type",
+     "name": "Тип підключення",
+     "type": "select",
+     "value": {
+      "key": "wireless",
+      "label": "Бездротовий"
+     }
+    },
+    {
+     "key": "for_blackout",
+     "name": "Цей товар допоможе при блекауті",
+     "type": "checkbox",
+     "value": {
+      "key": "1",
+      "label": "Так"
+     }
+    },
+    {
+     "key": "for_gaming",
+     "name": "Підійде геймерам",
+     "type": "checkbox",
+     "value": {
+      "key": "1",
+      "label": "Підійде геймерам"
+     }
+    }
+   ],
+   "key_params": [],
+   "business": false,
+   "user": {
+    "id": 324913995,
+    "created": "2019-05-05T16:11:50+03:00",
+    "other_ads_enabled": true,
+    "name": "Соломія",
+    "logo": null,
+    "logo_ad_page": null,
+    "social_network_account_type": "facebook",
+    "photo": null,
+    "banner_mobile": "",
+    "banner_desktop": "",
+    "company_name": "",
+    "about": "",
+    "b2c_business_page": false,
+    "is_online": false,
+    "last_seen": "2026-12-15T18:11:34+02:00",
+    "seller_type": null,
+    "uuid": "add09d46-6d2e-4a9a-bd07-fd2ac75b6ee7"
+   },
+   "status": "active",
+   "contact": {
+    "name": "Соломія",
+    "phone": false,
+    "chat": true,
+    "negotiation": false,
+    "courier": true
+   },
+   "map": {
+    "zoom": 12,
+    "lat": 49.83871,
+    "lon": 23.8746,
+    "radius": 1,
+    "show_detailed": false
+   },
+   "location": {
+    "city": {
+     "id": 38009,
+     "name": "Рудне",
+     "normalized_name": "rudnoe"
+    },
+    "region": {
+     "id": 5,
+     "name": "Львівська область",
+     "normalized_name": "lv"
+    }
+   },
+   "photos": [
+    {
+     "id": 5441754053,
+     "filename": "sbu96mypo55v1-UA",
+     "rotation": 0,
+     "width": 1445,
+     "height": 1088,
+     "link": "https://ireland.apollo.olxcdn.com:443/v1/files/sbu96mypo55v1-UA/image;s={width}x{height}"
+    }
+   ],
+   "partner": null,
+   "category": {
+    "id": 466,
+    "type": "electronics"
+   },
+   "delivery": {
+    "rock": {
+     "offer_id": null,
+     "active": false,
+     "mode": null
+    }
+   },
+   "safedeal": {
+    "weight": 10,
+    "weight_grams": 10000,
+    "status": "active",
+    "safedeal_blocked": false,
+    "allowed_quantity": []
+   },
+   "shop": {
+    "subdomain": null
+   },
+   "isGpsrAvailable": false,
+   "offer_type": "offer",
+   "protect_phone": true,
+   "promotions_applied": [],
+   "ad_activation_source": "limit_default"
+  },
+  {
+   "id": 933740342,
+   "url": "https://www.olx.ua/d/uk/obyavlenie/obmen-na-noutbuk-ID11bSv6.html",
+   "title": "Обмен на ноутбук",
+   "last_refresh_time": "2026-12-02T22:00:06+02:00",
+   "created_time": "2026-09-03T23:13:13+03:00",
+   "valid_to_time": "2027-01-01T22:13:14+02:00",
+   "pushup_time": null,
+   "description": "Обмен пк на что-то интересное ну или же предлагайте цену<br />\nR5 3600 + Rx 5600 xt",
+   "promotion": {
+    "highlighted": false,
+    "urgent": false,
+    "top_ad": false,
+    "options": [],
+    "b2c_ad_page": false,
+    "premium_ad_page": false
+   },
+   "params": [
+    {
+     "key": "price",
+     "name": "Ціна за 1 шт.",
+     "type": "price",
+     "value": {
+      "value": 0,
+      "type": "exchange",
+      "arranged": false,
+      "budget": false,
+      "currency": "UAH",
+      "negotiable": false,
+      "converted_value": null,
+      "previous_value": null,
+      "converted_previous_value": null,
+      "converted_currency": null,
+      "label": "Обмін",
+      "previous_label": null
+     }
+    },
+    {
+     "key": "state",
+     "name": "Стан",
+     "type": "select",
+     "value": {
+      "key": "used",
+      "label": "Вживане"
+     }
+    },
+    {
+     "key": "operating_system",
+     "name": "Операційна система",
+     "type": "select",
+     "value": {
+      "key": "windows",
+      "label": "Windows"
+     }
+    },
+    {
+     "key": "cpu",
+     "name": "Процесор",
+     "type": "select",
+     "value": {
+      "key": "amd",
+      "label": "AMD"
+     }
+    },
+    {
+     "key": "ram_gb",
+     "name": "Об'єм оперативної пам'яті, Гб",
+     "type": "input",
+     "value": {
+      "key": "16",
+      "label": "16 "
+     }
+    },
+    {
+     "key": "gpu",
+     "name": "Відеокарта",
+     "type": "select",
+     "value": {
+      "key": "amd",
+      "label": "AMD"
+     }
+    },
+    {
+     "key": "gpu_type",
+     "name": "Тип відеокарти",
+     "type": "select",
+     "value": {
+      "key": "discrete",
+      "label": "Дискретна"
+     }
+    },
+    {
+     "key": "storage_type",
+     "name": "Тип накопичувача",
+     "type": "select",
+     "value": {
+      "key": "hdd_ssd",
+      "label": "HDD+SSD"
+     }
+    },
+    {
+     "key": "for_gaming",
+     "name": "Підійде геймерам",
+     "type": "checkbox",
+     "value": {
+      "key": "1",
+      "label": "Підійде геймерам"
+     }
+    }
+   ],
+   "key_params": [],
+   "business": false,
+   "user": {
+    "id": 1041241126,
+    "created": "2023-03-21T19:14:16+02:00",
+    "other_ads_enabled": true,
+    "name": "sssvsnow",
+    "logo": null,
+    "logo_ad_page": null,
+    "social_network_account_type": null,
+    "photo": null,
+    "banner_mobile": "",
+    "banner_desktop": "",
+    "company_name": "",
+    "about": "",
+    "b2c_business_page": false,
+    "is_online": false,
+    "last_seen": "2026-11-28T02:17:16+02:00",
+    "seller_type": null,
+    "uuid": "d4d8084d-1525-4e96-878b-b1fe4b4cb6bb"
+   },
+   "status": "active",
+   "contact": {
+    "name": "sssvsnow",
+    "phone": false,
+    "chat": true,
+    "negotiation": false,
+    "courier": false
+   },
+   "map": {
+    "zoom": 12,
+    "lat": 51.42071,
+    "lon": 26.14001,
+    "radius": 1,
+    "show_detailed": false
+   },
+   "location": {
+    "city": {
+     "id": 637,
+     "name": "Володимирець",
+     "normalized_name": "vladimirets"
+    },
+    "region": {
+     "id": 14,
+     "name": "Рівненська область",
+     "normalized_name": "rov"
+    }
+   },
+   "photos": [
+    {
+     "id": 5376599685,
+     "filename": "uf90f388tald3-UA",
+     "rotation": 0,
+     "width": 1020,
+     "height": 765,
+     "link": "https://ireland.apollo.olxcdn.com:443/v1/files/uf90f388tald3-UA/image;s={width}x{height}"
+    }
+   ],
+   "partner": null,
+   "category": {
+    "id": 78,
+    "type": "electronics"
+   },
+   "delivery": {
+    "rock": {
+     "offer_id": null,
+     "active": false,
+     "mode": null
+    }
+   },
+   "safedeal": {
+    "weight": 20,
+    "weight_grams": 20000,
+    "status": "unactive",
+    "safedeal_blocked": false,
+    "allowed_quantity": []
+   },
+   "shop": {
+    "subdomain": null
+   },
+   "isGpsrAvailable": false,
+   "offer_type": "offer",
+   "protect_phone": true,
+   "promotions_applied": [],
+   "ad_activation_source": "limit_default"
+  }
+ ],
+ "metadata": {
+  "total_elements": 1000,
+  "visible_total_count": 29719,
+  "promoted": [
+   0,
+   1,
+   2
+  ],
+  "search_id": "808406B663BCEEBD4111A5E0673661AB",
+  "source": {
+   "promoted": [
+    0,
+    1,
+    2
+   ],
+   "organic": [
+    3,
+    4,
+    5,
+    6,
+    7
+   ]
+  }
+ },
+ "links": {
+  "self": {
+   "href": "https://www.olx.ua/api/v1/offers?category_id=38&query=%D0%BD%D0%BE%D1%83%D1%82%D0%B1%D1%83%D0%BA&currency=UAH&offset=0"
+  },
+  "next": {
+   "href": "https://www.olx.ua/api/v1/offers?category_id=38&query=%D0%BD%D0%BE%D1%83%D1%82%D0%B1%D1%83%D0%BA&currency=UAH&offset=40"
+  },
+  "first": {
+   "href": "https://www.olx.ua/api/v1/offers?category_id=38&query=%D0%BD%D0%BE%D1%83%D1%82%D0%B1%D1%83%D0%BA&currency=UAH&offset=0"
+  }
+ }
+}
