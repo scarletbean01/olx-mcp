@@ -1,131 +1,111 @@
 # olx-mcp
 
-An [MCP](https://modelcontextprotocol.io) server for **OLX.ua** in Go: one static binary, no runtime,
-~5 ms to start. Search ads, read one ad, and watch searches for new ads and price drops.
+`olx-mcp` is a Go [MCP](https://modelcontextprotocol.io) server for **OLX.ua**. Use it to search ads, read an ad, or save a search and check it for new ads and price drops. It runs as one static binary, starts in about 5 ms, and needs no separate runtime.
 
-It talks to OLX's internal REST API (`GET /api/v1/offers`) with no login.
+The server uses OLX’s internal REST API (`GET /api/v1/offers`). No login is required.
 
-**Privacy.** It never requests phone numbers, and its output has no seller-name or contact fields; the
-API's seller objects are not even parsed. An ad's *description* is written by the seller and is passed
-through as written, so it can contain a phone number or a name the seller chose to put there.
+**Privacy:** The server doesn’t request phone numbers, parse the API’s seller objects, or return separate fields for seller names or contact details. It does return the seller’s ad description, which may include a name or phone number the seller entered.
+
+## Install
+
+```sh
+devenv shell -- build          # creates bin/olx-mcp
+claude mcp add --scope user olx -- /absolute/path/to/bin/olx-mcp
+```
+
+The server speaks MCP over stdio. You can use it with any MCP client that supports stdio.
 
 ## Tools
 
 | Tool | What it does |
 |---|---|
-| `olx_search` | Search. Filters: `query`, `category_id`, `city_id`, `price_from/to`; `sort` = `relevance`, `newest`, `price_asc`, `price_desc`; paging via `limit` (≤100) and `offset`. |
-| `olx_ad` | One ad in full. Takes a numeric id or an olx.ua URL (a URL costs one extra request). |
-| `olx_categories` | Top-level categories. A built-in snapshot (or this process's last live refresh), no request; `refresh=true` always fetches live. |
-| `olx_watch_add` / `olx_watch_list` / `olx_watch_remove` | Manage saved searches (SQLite). |
-| `olx_watch_check` | Re-run one watch or all. Reports `NEW` (posted since last check), `OLD` (posted earlier, first seen now) and `DROP` (price fell). The first check records a baseline. |
+| `olx_search` | Search ads. Filter by `query`, `category_id`, `city_id`, `price_from`, or `price_to`. Set `sort` to `relevance`, `newest`, `price_asc`, or `price_desc`. Page through results with `limit` (up to 100) and `offset`. |
+| `olx_ad` | Get the details of one ad by numeric ID or OLX.ua URL. An uncached URL takes one extra request to resolve to an ID. |
+| `olx_categories` | List top-level categories. By default, use the built-in snapshot or this process’s last live refresh without a network request. Set `refresh=true` to fetch the live menu. |
+| `olx_watch_add` / `olx_watch_list` / `olx_watch_remove` | Add, list, or remove saved searches in SQLite. |
+| `olx_watch_check` | Re-run one watch or all watches. The first check records a baseline; later checks report changes. |
 
-**What a watch can and cannot see.** A check inspects a bounded window: the watch's `limit` (≤ 50) most
-recently *bumped* ads, because OLX has no creation-time sort. Every report says how much it looked at
-(`inspected the 50 most recently bumped of ~90 matching ads; older ones are not checked`). An ad that
-appears and then falls out of that window between two checks is not detected, so detection is best-effort,
-not guaranteed. A check never records stale or truncated data: if OLX answers only partly, it fails and
-leaves the watch untouched. Re-adding a watch with identical filters changes nothing; different filters
-replace it and reset its baseline. Checks of one watch cannot overlap or race across processes: each
-check commits only if the watch is unchanged since it started.
+Search results use one plain-text line per ad to save tokens:
 
-Results are plain text, one ad per line, to save tokens:
-
-```
+```text
 id | price | title | place | date | flags | url
 943855421 | 26 800 грн. | Apple Macbook Air 13'' M1 | Рівне | 12-14 14:40 | вживане,biz | https://www.olx.ua/d/uk/obyavlenie/...
 ```
 
-`flags` can hold the condition (`нове`/`вживане`), `delivery`, `biz` (business seller) and `promoted`.
+`flags` can include the condition (`нове` or `вживане`), `delivery`, `biz` (business seller), and `promoted`.
 
-## Install
+### How watches work
 
-```sh
-devenv shell -- build          # -> bin/olx-mcp
-claude mcp add --scope user olx -- /absolute/path/to/bin/olx-mcp
-```
+- `NEW`: The ad was posted since the previous check.
+- `OLD`: The ad was posted earlier, but the watch is seeing it for the first time.
+- `DROP`: The ad’s price fell since the watch last saw it.
 
-Any MCP client works: the server speaks MCP over stdio.
+A watch checks up to its `limit` (at most 50) of the most recently **bumped** ads. OLX can sort by last bump but not by when an ad was first posted. Reports show the size of the window, for example: `inspected the 50 most recently bumped of ~90 matching ads; older ones are not checked`. If an ad appears and falls out of that window between checks, the watch can miss it.
 
-## Being polite to OLX
+A check that gets stale or partial data fails without changing the watch. Re-adding a watch with the same settings leaves its baseline alone. Changing its settings resets the baseline. Checks run one at a time within a process. If two processes check the same watch, a check can save its results only if the watch hasn’t changed since it started.
 
-OLX answers `403` to an IP that sends too much, and retrying only extends the ban. So:
+## How requests are paced
 
-- **One shared rate limiter** (default 1 request / 1.2 s, plus jitter that can only widen the gap) covers
-  every tool. It is **per process**: two MCP clients running two servers do not share it, so the combined
-  rate is the sum. Every outbound attempt passes it, including retries and redirect hops.
-- **Only olx.ua is ever contacted.** Requests and redirects must be `https`, host `olx.ua` or `*.olx.ua`,
-  port 443, no credentials. A pasted URL pointing anywhere else (loopback, another host, another port)
-  is rejected before any request, and `OLX_BASE_URL` is held to the same rule.
-- **A 403 opens a circuit breaker** (default 10 min), opened before the response body is read. While open,
-  *no* request leaves the machine, and the error tells the model how long to wait. A `429` with a short
-  `Retry-After` (≤ 30 s) is waited out as a deadline shared by every caller and retried; a longer one opens
-  the breaker for exactly that long (up to 24 h) instead of being cut short.
-- **Results are cached per filter set, not per page.** Pages are fetched lazily at the maximum size of 50,
-  so 20 ads cost 1 request and the next 20 cost none.
-- **Stale-if-error.** If OLX fails, the last good result is served and marked `STALE`, for at most 6 h.
-  A refresh that fails never discards that last good result. A result cut short by an error is returned
-  marked `Partial` with its cause. A watch check refuses to record either.
-- Concurrent identical searches share one request, and a caller waiting for it still honours its own
-  context (cancelling or timing out frees it immediately).
+- **Rate limiter:** All tools in one server process share a rate limiter. By default, it leaves at least 1.2 seconds between requests. Jitter adds a random delay; it never shortens the gap. Retries and redirect hops count too. Separate server processes have separate rate limiters, so their request rates add up.
+- **Allowed URLs:** Requests and redirects must use HTTPS on port 443, target `olx.ua` or a subdomain of `olx.ua`, and contain no credentials. The server rejects other URLs, including loopback, before making a request. This also applies to `OLX_BASE_URL`.
+- **Circuit breaker:** OLX can return HTTP `403` when an IP sends too many requests. The server opens the circuit breaker as soon as it sees the status, before reading the response body. That process stops sending requests for the cooldown period (10 minutes by default), and the error says how long to wait. Retrying early can extend the ban.
+- **HTTP `429`:** If OLX sends a `Retry-After` of 30 seconds or less, all callers in the process wait until that deadline, then the request is retried. A longer `Retry-After` opens the breaker for the requested time, up to 24 hours, instead of retrying early.
+- **Search cache:** The cache stores results by filter set, not by page. The server fetches OLX pages of up to 50 ads as needed. A request for 20 ads can fetch one page; the next 20 can come from the cache without another request.
+- **Stale-if-error:** If a refresh fails, the last good result stays in the cache and can be returned as `STALE` for up to 6 hours. If a request fails partway through, it can return a `Partial` result with the reason. Watch checks reject both.
+- **Shared searches:** Concurrent identical searches share the same fetch. A caller can stop waiting when its own context is canceled or times out.
 
 ## Configuration
 
-| Variable | Default | |
+| Variable | Default | What it controls |
 |---|---|---|
-| `OLX_MCP_DB` | `$XDG_DATA_HOME/olx-mcp/state.sqlite3` | watch database, opened lazily |
-| `OLX_RATE_INTERVAL` | `1.2s` | minimum gap between any two requests |
-| `OLX_COOLDOWN` | `10m` | how long to stop after a 403 |
-| `OLX_CACHE_TTL` | `10m` | how long results stay fresh |
-| `OLX_BASE_URL`, `OLX_USER_AGENT`, `OLX_API_VERSION`, `OLX_SITECODE`, `OLX_LANG` | | OLX rotates internal details; nothing is baked in. `OLX_BASE_URL` must still be an `https` olx.ua origin |
+| `OLX_MCP_DB` | `$XDG_DATA_HOME/olx-mcp/state.sqlite3` | Path to the SQLite watch database. |
+| `OLX_RATE_INTERVAL` | `1.2s` | Minimum gap between requests in one server process. |
+| `OLX_COOLDOWN` | `10m` | How long the circuit breaker stays open after HTTP `403`. |
+| `OLX_CACHE_TTL` | `10m` | How long cached results stay fresh. |
+| `OLX_BASE_URL`, `OLX_USER_AGENT`, `OLX_API_VERSION`, `OLX_SITECODE`, `OLX_LANG` | Built-in defaults | Override OLX connection settings if the internal API changes. `OLX_BASE_URL` must still be an allowed OLX HTTPS origin. |
 
-The database is opened on first use of a watch tool. If that fails (full disk, bad path) the call reports
-it and the next call tries again; searches never need it.
+The server opens SQLite only when you first use a watch tool. If opening the database fails, that call reports the error and the next watch call tries again. Searching doesn’t need the database.
 
-## OLX API notes (verified live, 2026-12-18)
+## OLX API notes (verified live on 2026-12-18)
 
-These are not documented anywhere; most cost a bug to learn, and most are pinned by a test.
+OLX doesn’t document these details for its internal API. The client relies on them, and tests cover most of them.
 
-- `limit` is capped at **50** (`>50` is HTTP 400). `offset + limit` is capped at **1000**; `visible_total_count`
-  is the real number of matches.
-- **Promoted ads are real matches**, not filler: they satisfy the query and filters. They are injected *on top of*
-  `limit`, listed in `metadata.source.promoted`, and **differ from request to request**. An ad can appear *only*
-  as a promoted extra on one call and in its organic slot on the next; it can even appear twice on one page.
-  Dropping them loses results and makes watches flaky. They are kept and flagged `promoted`.
-- `offset` counts organic ads, and organic windows compose exactly (`(0,40)` = `(0,20)+(20,20)`). A page may hold
-  fewer than `limit` organic ads without being the last one, and a page whose ads were all seen before still
-  advances the cursor by what OLX consumed.
-- A response whose `data` is missing, `null` or not an array is a malformed response (an error), never an
-  empty page; only a real `[]` means "no results".
-- Sorting: `sort_by=created_at:desc` orders by **last refresh (bump)**, not creation. `created_time:desc` is
-  silently ignored. `filter_float_price:asc|desc` works; ascending starts with price-0 (free/exchange) ads.
-  Promoted extras ignore the sort, so each fetched page is sorted client-side **within itself**. Positions
-  already returned never move: later pages are appended, so an offset keeps meaning the same ads. The cost
-  is that a sorted list is ordered per page, not globally.
-- Filter params must **not** be wrapped as `search[...]` (silently ignored).
-- `/api/v1/categories` is deprecated ("access denied"). Categories come from the home page HTML.
-- URL slugs (`...-ID11nFAj.html`) are not numerically decodable; the numeric id is read from the ad page footer.
+- **Paging limits:** The upstream API accepts a `limit` of at most **50**. A larger value returns HTTP `400`. The sum of `offset + limit` cannot exceed **1000**, even when `visible_total_count` reports more matches.
+- **Promoted ads:** These ads match the query and filters. OLX adds them on top of `limit` and lists their positions in `metadata.source.promoted`. The promoted results can change between requests. The same ad can show up as a promoted result on one request and at its organic position on the next, or appear twice on one page. The client keeps promoted matches, flags them as `promoted`, and removes duplicate ads.
+- **Organic offsets:** `offset` counts only organic results. The organic window `(offset=0, limit=40)` matches the combined windows `(0, 20)` and `(20, 20)`. A page can contain fewer organic ads than `limit` without being the last page. Even if every ad on a page is a duplicate, the cursor still advances by the number of organic ads OLX returned.
+- **Empty versus invalid responses:** An empty `data` array (`[]`) means no results. A missing, `null`, or non-array `data` field is a malformed response, not an empty page.
+- **Sorting:** `sort_by=created_at:desc` uses the last refresh (bump), not the original post date. OLX silently ignores `created_time:desc`. It accepts `filter_float_price:asc|desc`; ascending order starts with price-0 ads (free or exchange). Promoted ads don’t follow the upstream sort, so the client sorts each fetched page before adding it to the cached list. That keeps previously returned positions stable within the cached list, but the order is **per page**, not global.
+- **Filter parameters:** Send them directly. OLX silently ignores filters wrapped in `search[...]`.
+- **Categories:** `/api/v1/categories` is deprecated and returns “access denied.” The live category menu comes from the home page HTML.
+- **Ad URLs:** Slugs such as `...-ID11nFAj.html` can’t be decoded into numeric IDs. The client reads the numeric ID from the ad page footer.
 
 ## Development
 
 ```sh
-devenv shell        # Go, gopls, golangci-lint, jj  (or: direnv allow)
-t                   # go test -race ./...
+devenv shell        # Go, gopls, golangci-lint, jj (or use: direnv allow)
+t                   # go test -race ./... (offline)
 lint                # golangci-lint
-build               # bin/olx-mcp
-smoke               # live tests (go test -tags live); ~7 requests, never part of `t`
+build               # creates bin/olx-mcp
+smoke               # live tests with -tags live; about 7 requests, not part of t
 ```
 
-Layout: `internal/olx` (client, parsing; `olxtest` is its in-process test transport),
-`internal/policy` (circuit breaker, TTL cache), `internal/store` (SQLite watches),
-`internal/server` (MCP tools + formatting), `cmd/olx-mcp`, `cmd/gen-categories`.
+| Path | What’s there |
+|---|---|
+| `cmd/olx-mcp` | The stdio server entrypoint. |
+| `cmd/gen-categories` | The tool that regenerates the built-in category snapshot. |
+| `internal/olx` | The OLX client and parsers. Its `olxtest` package provides an in-process test transport. |
+| `internal/policy` | The circuit breaker and TTL cache. |
+| `internal/store` | SQLite storage for watches and the ads they’ve seen. |
+| `internal/server` | MCP tools and text formatting. |
 
-Tests never open a socket: they plug an `http.Handler` in through `olx.WithTransport(olxtest.Transport(h))`.
-The live tests only compile with `-tags live`, so a plain `go test ./...` cannot reach olx.ua.
+The offline tests use `olx.WithTransport(olxtest.Transport(h))` to connect an `http.Handler` without opening a socket. Live tests compile only with `-tags live`, so plain `go test ./...` doesn’t contact OLX.
 
-To refresh the built-in category snapshot from a saved copy of the home page (reads a file, writes stdout,
-no network): `go run ./cmd/gen-categories home.html > internal/olx/categories.json`.
+To regenerate the category snapshot from a saved copy of the home page, run the command below. It reads the file and writes JSON to stdout without using the network.
 
-The repo is a colocated [jujutsu](https://jj-vcs.github.io/jj/) repo (`jj st`, `jj describe`, `jj new`).
+```sh
+go run ./cmd/gen-categories home.html > internal/olx/categories.json
+```
 
-Contributor and agent guidance: [`AGENTS.md`](AGENTS.md) at the root, plus one `AGENTS.md` per package
-with that package's invariants.
+This is a colocated [Jujutsu](https://jj-vcs.github.io/jj/) repo. Use `jj st` to check status, `jj describe` to set a change description, and `jj new` to start a new change.
+
+See [AGENTS.md](AGENTS.md) for contributor and agent guidance. Packages with their own `AGENTS.md` document the rules their code relies on.
